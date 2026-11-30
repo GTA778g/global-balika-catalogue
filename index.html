@@ -271,6 +271,13 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 .card::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.28) 48%,transparent 70%);transform:translateX(-130%);transition:opacity .3s}
 .card:hover::after{opacity:1;animation:gbSweep .85s cubic-bezier(.22,.61,.36,1) both}
 .card:hover{transform:translateY(-4px);box-shadow:0 34px 64px -44px rgba(30,10,16,.7)}
+.card{--mx:50%;--my:40%}
+.media::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,240,208,.24),transparent 62%);transition:opacity .3s}
+.card:hover .media::before{opacity:1}
+@keyframes gbRipple{0%{transform:translate(-50%,-50%) scale(0);opacity:.7}100%{transform:translate(-50%,-50%) scale(26);opacity:0}}
+.cart-add,.ccopy,.cfab-btn{position:relative;overflow:hidden;isolation:isolate}
+.cart-add::before,.csend::before,.ccopy::before,.cfab-btn::before,.btn--solid::before{content:"";position:absolute;left:var(--rx,50%);top:var(--ry,50%);width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5);transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+.cart-add:active::before,.csend:active::before,.ccopy:active::before,.cfab-btn:active::before,.btn--solid:active::before{animation:gbRipple .55s ease-out}
 .card.in-cart{border-color:var(--gold);box-shadow:0 26px 60px -40px rgba(201,164,94,.75)}
 .card.in-cart .media::after{content:"✓";position:absolute;top:10px;right:10px;z-index:3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--btn-ink);font-family:var(--sans);font-size:.8rem;font-weight:700;box-shadow:0 8px 20px -8px rgba(0,0,0,.6);animation:gb-pop .36s cubic-bezier(.22,1.3,.36,1)}
 .buy{flex-wrap:wrap}
@@ -329,6 +336,8 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 .csend:hover{opacity:.94}
 .csend svg{width:14px;height:14px;fill:currentColor;position:relative}
 .cclear{display:block;margin:9px auto 0;border:0;background:none;color:var(--muted);font-family:var(--sans);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:underline}
+.ccopy{display:block;margin:9px auto 0;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--accent);padding:.45rem .85rem;font-family:var(--sans);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .25s,border-color .25s}
+.ccopy:hover{background:rgba(201,164,94,.12);border-color:var(--gold)}
 .chint{margin:9px 0 0;text-align:center;font-size:.66rem;color:var(--muted);line-height:1.5}
 .csendview{flex:1;overflow:auto;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
 .csendlist .wa-row{display:flex;align-items:center;gap:11px;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;text-decoration:none;color:inherit;transition:border-color .2s,background .2s}
@@ -341,7 +350,7 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 .cback{display:block;margin:14px auto 0;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--accent);padding:.5rem .9rem;font-family:var(--sans);font-size:.68rem;cursor:pointer}
 .cback:hover{border-color:var(--gold)}
 @media (prefers-reduced-motion: reduce){
-  .card,.cart-add,.cart-step,.cfab-btn,.cfab-badge,.cpanel,.cscrim,.citem,.csend,.cat-head::before,.cat-head::after,.cat-head h1,.card::before,.card::after{animation:none!important;transition:none!important}
+  .card,.cart-add,.cart-step,.cfab-btn,.cfab-badge,.cpanel,.cscrim,.citem,.csend,.ccopy,.cat-head::before,.cat-head::after,.cat-head h1,.card::before,.card::after,.media::before,.cart-add::before,.csend::before,.ccopy::before,.cfab-btn::before,.btn--solid::before{animation:none!important;transition:none!important}
   .cat-head h1{color:var(--accent);background:none}
   .cat-head,.cat-tag,.cat-logo::after{animation:none!important}
   .cat-tag{color:var(--muted);background:none}
@@ -510,6 +519,7 @@ body{margin:0;background:var(--bg)}
     <div class="clist" id="cartItems"></div>
     <div class="cfoot" id="cartFoot">
       <button class="csend" id="cartSend" type="button"><span id="cartSendLabel">Salesman ko bhejein</span> <svg viewBox="0 0 24 24"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.74.46 3.44 1.32 4.94L2 22l5.36-1.4a9.9 9.9 0 0 0 4.68 1.2c5.43 0 9.84-4.4 9.84-9.84C21.89 6.4 17.47 2 12.04 2Z"></path></svg></button>
+      <button class="ccopy" data-copy-summary="" type="button">Copy order text</button>
       <button class="cclear" id="cartClear" type="button">Cart khali karein</button>
       <p class="chint" id="cartHint">Jo styles add kiye ho, unki details + photos salesman ko bheji jayengi. Rate GST aur delivery salesman batayega.</p>
     </div>
@@ -518,6 +528,7 @@ body{margin:0;background:var(--bg)}
       <div class="csendlist" id="cartPeople"></div>
       <label class="cphotos"><input type="checkbox" id="cartWithPhotos" checked=""> <span id="cartPhotosLabel">Photos bhi attach karein</span></label>
        <p class="chint" id="cartSendHint">Salesman chuno — order size ke hisaab se apne aap mode decide hoga.</p>
+       <button class="ccopy" data-copy-summary="" type="button">Copy order text</button>
       <button class="csend cnext" id="cartNextBatch" type="button" hidden="">Agle photos bhejein</button>
       <button class="cback" id="cartBack" type="button">← Cart par wapas</button>
     </div>
@@ -1164,6 +1175,35 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
       var head = [hello(person && person.name), "", T("introMany", { n: list.length })].join("\n");
       return head + "\n\n" + list.map(function (it) { return block(it); }).join("\n\n");
     }
+    function copySummary(btn) {
+      if (!cart.length) return;
+      var team = window.__GB_TEAM__ || [];
+      var text = summary({ name: (team[0] && team[0].name) || "" });
+      function feedback(ok) {
+        if (!btn) return;
+        var old = btn.getAttribute("data-label") || btn.textContent;
+        btn.setAttribute("data-label", old);
+        btn.textContent = ok ? "Copied ✓" : "Select karke copy karein";
+        clearTimeout(copySummary._t);
+        copySummary._t = setTimeout(function () { btn.textContent = old; }, 1800);
+      }
+      function fallback() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand && document.execCommand("copy");
+          document.body.removeChild(ta);
+          feedback(!!ok);
+        } catch (e) { feedback(false); }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { feedback(true); }).catch(fallback);
+      } else fallback();
+    }
     function renderList() {
       var list = items();
       var box = document.getElementById("cartItems");
@@ -1208,6 +1248,8 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
         }
       });
       var count = cart.length;
+      window.__GB_CART_COUNT__ = count;
+      if (typeof updateStats === "function") updateStats();
       document.getElementById("cartBadge").textContent = String(count);
       fab.classList.toggle("on", count > 0);
       fab.setAttribute("aria-hidden", count > 0 ? "false" : "true");
@@ -1429,10 +1471,29 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
         cart = []; save(); sync(); closeDrawer(); return;
       }
       if (e.target.closest("#cartSend")) { showSend(); return; }
+      if ((b = e.target.closest("[data-copy-summary]"))) { copySummary(b); return; }
       if (e.target.closest("#cartBack")) { hideSend(); return; }
       if (e.target.closest("#cartNextBatch")) { e.preventDefault(); if (nextAnchor) sendTo(nextAnchor); return; }
       if ((b = e.target.closest("#cartPeople .wa-row"))) { e.preventDefault(); sendTo(b); return; }
     });
+    document.addEventListener("pointermove", function (e) {
+      if (!e.target.closest) return;
+      var card = e.target.closest("#catalog .card");
+      if (!card || !card.getBoundingClientRect) return;
+      var r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      card.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+    }, { passive: true });
+    document.addEventListener("pointerdown", function (e) {
+      if (!e.target.closest) return;
+      var b = e.target.closest(".cart-add,.csend,.ccopy,.cfab-btn,.btn--solid");
+      if (!b || !b.getBoundingClientRect) return;
+      var r = b.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      b.style.setProperty("--rx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+      b.style.setProperty("--ry", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+    }, { passive: true });
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape") return;
       if (sendMode) hideSend(); else if (drawer().classList.contains("on")) closeDrawer();
