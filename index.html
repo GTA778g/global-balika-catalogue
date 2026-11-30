@@ -67,15 +67,16 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-
 .filter-dots span{display:block;width:4px;height:4px;border-radius:50%;background:var(--accent);line-height:0}
 .filter-dots:hover{border-color:var(--gold);background:var(--bg)}
 .filter-dots:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.cat-head{text-align:center;padding-bottom:clamp(22px,3vw,34px);border-bottom:1px solid var(--line);margin-bottom:clamp(24px,3.4vw,40px);position:relative;isolation:isolate}
+.cat-head{text-align:center;padding-bottom:clamp(22px,3vw,34px);border-bottom:1px solid var(--line);margin-bottom:clamp(24px,3.4vw,40px);position:relative;isolation:isolate;background-image:linear-gradient(90deg,transparent,var(--gold),var(--accent-2),transparent);background-repeat:no-repeat;background-position:-45% 100%;background-size:40% 2px;animation:gbBeam 9s linear infinite}
 .cat-head::before,.cat-head::after{content:"";position:absolute;z-index:-1;width:180px;height:180px;border-radius:50%;filter:blur(48px);opacity:.26;pointer-events:none;animation:gbAtmos 18s ease-in-out infinite alternate}
 .cat-head::before{left:-7%;top:-24px;background:var(--gold)}
 .cat-head::after{right:-6%;top:10%;background:var(--accent-2);animation-delay:-7s}
-.cat-logo{width:auto;height:auto;min-width:clamp(56px,6vw,78px);min-height:clamp(56px,6vw,78px);margin:0 auto 16px;border-radius:16px;overflow:hidden;display:inline-grid;place-items:center;background:var(--accent);border:1px solid rgba(201,164,94,.45);box-shadow:inset 0 0 0 3px rgba(201,164,94,.16);vertical-align:top}
+.cat-logo{width:auto;height:auto;min-width:clamp(56px,6vw,78px);min-height:clamp(56px,6vw,78px);margin:0 auto 16px;border-radius:16px;overflow:hidden;display:inline-grid;place-items:center;background:var(--accent);border:1px solid rgba(201,164,94,.45);box-shadow:inset 0 0 0 3px rgba(201,164,94,.16);vertical-align:top;position:relative}
+.cat-logo::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:radial-gradient(closest-side,var(--gold),transparent);background-size:300% 300%;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gbTextFlow 14s linear infinite}
 .cat-logo img{display:block;width:auto;height:auto;max-height:clamp(56px,6vw,78px);max-width:clamp(130px,26vw,230px);object-fit:contain;background:#fffdf9}
 .cat-logo .mono{font-family:var(--serif);color:#efdbb3;font-size:calc(clamp(20px,2.4vw,28px) * var(--ts,1));font-weight:600;letter-spacing:.04em}
 .cat-head h1{font-family:var(--serif);font-size:calc(clamp(2.1rem,5vw,3.5rem) * var(--ts,1));font-weight:600;line-height:1;letter-spacing:-.01em;margin:0;background:linear-gradient(100deg,var(--accent) 0%,var(--gold) 48%,var(--accent-2) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gbTextFlow 12s ease-in-out infinite alternate}
-.cat-tag{margin:.62rem 0 0;font-size:calc(.68rem * var(--ts,1));letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.cat-tag{margin:.62rem 0 0;font-size:calc(.68rem * var(--ts,1));letter-spacing:.3em;text-transform:uppercase;color:var(--muted);background:linear-gradient(100deg,var(--muted),var(--gold),var(--muted));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gbTextFlow 8s linear infinite}
 
 .filter-panel{position:absolute;top:40px;left:0;width:min(320px,calc(100vw - 24px));margin:0;padding:10px;border:1px solid var(--line);border-radius:13px;background:var(--card);display:flex;flex-direction:column;align-items:stretch;gap:8px;box-shadow:0 24px 60px -28px rgba(30,10,16,.55)}
 .filter-panel .fgroup>span,.search-panel .fgroup>span{font-size:calc(.56rem * var(--ts,1))}
@@ -259,6 +260,8 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 @keyframes gbAtmos{0%{transform:translate3d(-4%,0,0) scale(1)}100%{transform:translate3d(5%,3%,0) scale(1.12)}}
 @keyframes gbTextFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 @keyframes gbSweep{0%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes gbBeam{0%{background-position:-45% 100%}100%{background-position:145% 100%}}
+/* Magic UI patterns adapted: shine-border + animated-shiny-text + border-beam + dot-pattern */
 
 #catalog [hidden]{display:none!important}
 .csfoot-glow{animation:gb-glow 2s ease-in-out infinite}
@@ -340,6 +343,9 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 @media (prefers-reduced-motion: reduce){
   .card,.cart-add,.cart-step,.cfab-btn,.cfab-badge,.cpanel,.cscrim,.citem,.csend,.cat-head::before,.cat-head::after,.cat-head h1,.card::before,.card::after{animation:none!important;transition:none!important}
   .cat-head h1{color:var(--accent);background:none}
+  .cat-head,.cat-tag,.cat-logo::after{animation:none!important}
+  .cat-tag{color:var(--muted);background:none}
+  body{background-image:none!important}
 }
 
 /* lightbox (shared) */
