@@ -1680,7 +1680,9 @@ body.preview .stage{background:var(--bg)}
     grid.innerHTML = state.products.length
       ? ""
       : '<div class="empty">No products yet — add your first product in the editor.</div>';
-    if (state.products.length) appendCards(RENDER_ALL ? state.products.length : (state.products.length > 12 ? 2 : 4));
+    /* Preview me bhi saare products dikhte hain. Bodies/photos lazy hain,
+       isliye 100+ products par bhi initial DOM light rehta hai. */
+    if (state.products.length) appendCards(state.products.length);
     if (!window.__GB_SCROLL_BOUND__) {
       window.__GB_SCROLL_BOUND__ = true;
       window.addEventListener("scroll", function () {
@@ -1854,7 +1856,9 @@ body.preview .stage{background:var(--bg)}
     var list = document.getElementById("productList");
     list.innerHTML = "";
     window.__GB_EDITOR_RENDERED__ = 0;
-    appendEditorItems(EDITOR_BATCH);
+    /* Saare products editor me dikhte hain — delete/remove ke liye scroll/search karne ki zarurat nahi.
+       Collapsed product ka body tabhi banta hai jab use kholein. */
+    appendEditorItems((state.products || []).length);
     document.getElementById("pCount").textContent = String(state.products.length);
     document.getElementById("logoMono").textContent = monogram(state.meta.brand);
     document.getElementById("mBrand").value = state.meta.brand;
