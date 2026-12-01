@@ -455,6 +455,10 @@ body{background:var(--ed-bg);overflow:hidden}
 .f input:focus,.f select:focus{border-color:var(--ed-gold);box-shadow:0 0 0 3px rgba(201,164,94,.14)}
 .f input::placeholder{color:#b8a89f}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pickrow{display:flex;gap:6px;align-items:stretch}
+.pickrow select,.pickrow input{flex:1;min-width:0}
+.addmini{flex:0 0 auto;padding:.5rem .65rem;border:1px dashed var(--ed-line);border-radius:9px;background:#fff;color:var(--ed-accent);font:700 .68rem/1 var(--sans);cursor:pointer;white-space:nowrap}
+.addmini:hover{border-color:var(--ed-gold);color:var(--ed-ink);background:rgba(201,164,94,.08)}
 .range{display:flex;align-items:center;gap:8px}
 .range > button{width:30px;height:30px;flex:none;border:1px solid var(--ed-line);background:#fffdf9;border-radius:8px;color:var(--ed-accent);font-size:16px;line-height:1;cursor:pointer;padding:0}
 .range > button:hover{background:#fbf6ee;border-color:#d9c7ae}
@@ -979,6 +983,8 @@ body.preview .stage{background:var(--bg)}
   var THEMES = ["ivory", "noir", "blush", "emerald", "sand", "midnight"];
   var FONTS = ["classic", "modern", "editorial", "minimal"];
   var LANGS = ["hinglish", "hindi", "english"];
+  var DEFAULT_FABRICS = ["Cotton", "Cotton dobby", "Cotton flex", "Pure Muslin", "Crepe", "Georgette", "Shimmer", "Tissue Shimmer", "Crush tissue", "Chinnon", "Russian Silk", "Russian jacquard", "Mul Chanderi", "Gajji Silk", "Moss Chiffon", "Giraffe Silk", "Saitn crape", "Muslin Shimmer"];
+  var DEFAULT_SIZES = ["38 - 44", "40 - 46", "46 - 52"];
   var I18N = {
     hinglish: {
       enquire: "Enquire", add: "Add", closeUp: "Close-up", fullLook: "Full look", photo: "Photo",
@@ -1197,7 +1203,9 @@ body.preview .stage{background:var(--bg)}
       meta: {
         brand: "Global Balika", tagline: "Russian Silk Collection", whatsapp: "+91 78508 39212",
         logo: DEFAULT_LOGO, theme: "ivory", font: "classic", scale: 100, logoOn: true, logoSize: "md", lang: "hinglish",
-        team: DEFAULT_TEAM.map(function (m) { return { name: m.name, number: m.number }; })
+        team: DEFAULT_TEAM.map(function (m) { return { name: m.name, number: m.number }; }),
+        customFabrics: [],
+        customSizes: []
       },
       products: [newProduct()],
       upcoming: []
@@ -1396,6 +1404,8 @@ body.preview .stage{background:var(--bg)}
         number: String((m && m.number) || "").slice(0, 22)
       };
     });
+    meta.customFabrics = Array.isArray(meta.customFabrics) ? meta.customFabrics.slice(0, 60).map(function (s) { return String(s || "").trim().slice(0, 40); }).filter(Boolean) : [];
+    meta.customSizes = Array.isArray(meta.customSizes) ? meta.customSizes.slice(0, 60).map(function (s) { return String(s || "").trim().slice(0, 30); }).filter(Boolean) : [];
     var products = Array.isArray(data.products) ? data.products.map(function (p) {
       var n = newProduct();
       if (!p || typeof p !== "object") return n;
@@ -1663,6 +1673,24 @@ body.preview .stage{background:var(--bg)}
     try { ev = new CustomEvent("gb:cards"); } catch (e) { ev = document.createEvent("Event"); ev.initEvent("gb:cards", true, true); }
     document.dispatchEvent(ev);
   }
+  function updateEditorHead(p) {
+    if (!p) return;
+    var item = document.querySelector('.pitem[data-id="' + p.id + '"] .pmeta');
+    if (!item) return;
+    var b = item.querySelector("b"), s = item.querySelector("small");
+    if (b) b.textContent = p.name || p.price || "Untitled product";
+    if (s) s.textContent = (p.fabric || "—") + " · " + (p.sizes || "—");
+  }
+  function refreshCardById(id) {
+    var idx = state.products.findIndex(function (p) { return p.id === id; });
+    if (idx < 0) return;
+    var grid = document.getElementById("grid");
+    if (!grid) return;
+    var old = grid.querySelector('.card[data-pid="' + id + '"]');
+    var html = cardHTML(state.products[idx], state.meta, idx);
+    if (old) old.outerHTML = html;
+    else { /* card not rendered yet; ignore - full render handles */ }
+  }
   function renderCatalog() {
     var meta = state.meta;
     updateStats();
@@ -1680,8 +1708,8 @@ body.preview .stage{background:var(--bg)}
     grid.innerHTML = state.products.length
       ? ""
       : '<div class="empty">No products yet — add your first product in the editor.</div>';
-    /* Preview me bhi saare products dikhte hain. Bodies/photos lazy hain,
-       isliye 100+ products par bhi initial DOM light rehta hai. */
+    /* Saare products preview me dikhte hain. Field edits ab full rerender nahi
+       karte (sirf wahi card patch hota hai), isliye 100+ products par bhi smooth. */
     if (state.products.length) appendCards(state.products.length);
     if (!window.__GB_SCROLL_BOUND__) {
       window.__GB_SCROLL_BOUND__ = true;
@@ -1761,6 +1789,28 @@ body.preview .stage{background:var(--bg)}
       "</div>" +
     "</div>";
   }
+  function allFabricOptions(current) {
+    var list = DEFAULT_FABRICS.slice();
+    (state.meta.customFabrics || []).forEach(function (s) { if (s && list.indexOf(s) === -1) list.push(s); });
+    if (current && list.indexOf(current) === -1) list.unshift(current);
+    return list;
+  }
+  function allSizeOptions(current) {
+    var list = DEFAULT_SIZES.slice();
+    (state.meta.customSizes || []).forEach(function (s) { if (s && list.indexOf(s) === -1) list.push(s); });
+    if (current && list.indexOf(current) === -1) list.unshift(current);
+    return list;
+  }
+  function pickField(label, name, value, options, addAct, addLabel) {
+    var cur = String(value || "");
+    return '<label class="f"><span>' + label + '</span><div class="pickrow">' +
+      '<select data-field="' + name + '">' +
+      '<option value="">Select…</option>' +
+      options.map(function (o) { return '<option value="' + attr(o) + '"' + (o === cur ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") +
+      '</select>' +
+      '<button type="button" class="addmini" data-act="' + addAct + '">+ ' + esc(addLabel) + '</button>' +
+      '</div></label>';
+  }
   function field(label, name, value, ph) {
     return '<label class="f"><span>' + label + '</span><input data-field="' + name + '" value="' + attr(value) + '" placeholder="' + attr(ph || "") + '"></label>';
   }
@@ -1791,7 +1841,7 @@ body.preview .stage{background:var(--bg)}
         "</div>" + (p.colors || []).map(colorRowHTML).join("") + "</div>" +
         field("Product name (optional)", "name", p.name, "e.g. Russian Silk Kurti") +
         field("Price", "price", p.price, "₹1,895") +
-        '<div class="row2">' + field("Fabric", "fabric", p.fabric, "Russian Silk") + field("Sizes", "sizes", p.sizes, "40 – 46") + "</div>" +
+        '<div class="row2">' + pickField("Fabric", "fabric", p.fabric, allFabricOptions(p.fabric), "add-fabric-opt", "Fabric") + pickField("Sizes", "sizes", p.sizes, allSizeOptions(p.sizes), "add-size-opt", "Size") + "</div>" +
         '<div class="f"><span>Product status</span><label class="switch"><input type="checkbox" data-field="isNew"' + (p.isNew ? " checked" : "") + '><span class="sw"></span><em>Naya product (upper + “Naye” filter)</em></label></div>' +
         selectField("Close-up side", "side", p.side, [["left", "Left"], ["right", "Right"]]) +
         '<div class="row2">' +
@@ -1938,6 +1988,28 @@ body.preview .stage{background:var(--bg)}
     if (!p) return;
     var act = actEl.getAttribute("data-act");
     var idx = indexOf(p);
+    if (act === "add-fabric-opt" || act === "add-size-opt") {
+      var isFabric = act === "add-fabric-opt";
+      var name = window.prompt(isFabric ? "Naya fabric naam likhein:" : "Naya size likhein (jaise 44 - 50):");
+      if (!name) return;
+      name = String(name).trim().slice(0, isFabric ? 40 : 30);
+      if (!name) return;
+      var list = isFabric ? (state.meta.customFabrics = state.meta.customFabrics || []) : (state.meta.customSizes = state.meta.customSizes || []);
+      var exists = list.indexOf(name) !== -1 || (isFabric ? DEFAULT_FABRICS : DEFAULT_SIZES).indexOf(name) !== -1;
+      if (!exists) list.push(name);
+      var sel = actEl.closest(".pickrow") && actEl.closest(".pickrow").querySelector("select[data-field]");
+      if (sel) {
+        var existsOpt = false;
+        for (var oi = 0; oi < sel.options.length; oi++) { if (sel.options[oi].value === name) { existsOpt = true; break; } }
+        if (!existsOpt) { var opt = document.createElement("option"); opt.value = name; opt.textContent = name; sel.appendChild(opt); }
+        sel.value = name;
+        p[isFabric ? "fabric" : "sizes"] = name;
+        if (isFabric || !isFabric) updateEditorHead(p);
+        refreshCardById(p.id);
+        scheduleSave();
+      }
+      return;
+    }
     if (act === "toggle") {
       ui.open[p.id] = !ui.open[p.id];
       var itemEl = actEl.closest(".pitem");
@@ -1961,19 +2033,19 @@ body.preview .stage{background:var(--bg)}
     if (act === "clear") {
       if (extraIdx >= 0) p.extra.splice(extraIdx, 1);
       else p[slot] = "";
-      renderEditor(); renderCatalog(); scheduleSave();
+      renderEditor(); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "addextra") {
       if (p.extra.length >= 12) { toast("Maximum 12 extra photos"); return; }
       p.extra.push("");
-      renderEditor(); renderCatalog(); scheduleSave();
+      renderEditor(); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "rmextra") {
       var rmIdx = parseInt(actEl.getAttribute("data-index"), 10);
       if (rmIdx >= 0 && rmIdx < p.extra.length) p.extra.splice(rmIdx, 1);
-      renderEditor(); renderCatalog(); scheduleSave();
+      renderEditor(); refreshCardById(p.id); scheduleSave();
       return;
     }
     var cIdx = parseInt(actEl.getAttribute("data-index"), 10);
@@ -1981,7 +2053,7 @@ body.preview .stage{background:var(--bg)}
       if (!Array.isArray(p.colors)) p.colors = [];
       if (p.colors.length >= 8) { toast("Maximum 8 colours"); return; }
       p.colors.push({ name: "", photos: [], photo: "" });
-      renderEditor(); renderCatalog(); scheduleSave();
+      renderEditor(); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "cpick") {
@@ -1995,12 +2067,12 @@ body.preview .stage{background:var(--bg)}
         if (!Array.isArray(clr.photos)) clr.photos = colorPhotos(clr);
         if (isFinite(pi) && pi >= 0 && pi < clr.photos.length) clr.photos.splice(pi, 1);
         clr.photo = clr.photos[0] || "";
-        renderEditor(); renderCatalog(); scheduleSave();
+        renderEditor(); refreshCardById(p.id); scheduleSave();
       }
       return;
     }
     if (act === "crm") {
-      if (p.colors && cIdx >= 0 && cIdx < p.colors.length) { p.colors.splice(cIdx, 1); renderEditor(); renderCatalog(); scheduleSave(); }
+      if (p.colors && cIdx >= 0 && cIdx < p.colors.length) { p.colors.splice(cIdx, 1); renderEditor(); refreshCardById(p.id); scheduleSave(); }
       return;
     }
     if (act === "up" && idx > 0) {
@@ -2035,7 +2107,8 @@ body.preview .stage{background:var(--bg)}
       var cidx = parseInt(ci.getAttribute("data-cname"), 10);
       if (cp && cp.colors && cp.colors[cidx]) {
         cp.colors[cidx].name = ci.value;
-        schedulePreview(); scheduleSave();
+        refreshCardById(cp.id);
+        scheduleSave();
       }
       return;
     }
@@ -2045,7 +2118,9 @@ body.preview .stage{background:var(--bg)}
     if (!p) return;
     var key = input.getAttribute("data-field");
     p[key] = input.type === "checkbox" ? input.checked : input.value;
-    schedulePreview(); scheduleSave();
+    if (key === "name" || key === "fabric" || key === "sizes") updateEditorHead(p);
+    refreshCardById(p.id);
+    scheduleSave();
   });
   document.getElementById("productList").addEventListener("change", function (e) {
     var input = e.target.closest("[data-field]");
@@ -2054,7 +2129,9 @@ body.preview .stage{background:var(--bg)}
     if (!p) return;
     var key = input.getAttribute("data-field");
     p[key] = input.type === "checkbox" ? input.checked : input.value;
-    renderCatalog(); scheduleSave();
+    if (key === "name" || key === "fabric" || key === "sizes") updateEditorHead(p);
+    refreshCardById(p.id);
+    scheduleSave();
   });
 
   document.getElementById("addProduct").addEventListener("click", function () {
@@ -2327,7 +2404,8 @@ body.preview .stage{background:var(--bg)}
             p[pending.slot] = dataURL;
           }
         }
-        renderEditor(); renderCatalog();
+        renderEditor();
+        if (p) refreshCardById(p.id); else renderCatalog();
       }
       scheduleSave();
     }).catch(function () {
