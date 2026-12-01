@@ -404,6 +404,24 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 }
 
 body{margin:0;background:var(--bg)}
+/* ---- Anime.js-inspired stagger + Three.js-inspired card depth (no library) ---- */
+@keyframes gb-depth-in{
+  from{opacity:0;transform:perspective(900px) rotateX(8deg) translateY(20px) scale(.985)}
+  to{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) scale(1)}
+}
+.card{transform-style:preserve-3d;will-change:transform}
+.card[data-tilt="1"]{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--tz,0px));
+  transition:transform .28s cubic-bezier(.22,.61,.36,1),box-shadow .32s,border-color .32s;
+}
+.card[data-tilt="1"]:hover{box-shadow:0 34px 70px -40px rgba(74,18,32,.62)}
+.card[data-tilt="1"] .media{transform:translateZ(16px)}
+.card[data-tilt="1"] .info{transform:translateZ(9px)}
+@media (prefers-reduced-motion:reduce){
+  .card{animation:none!important}
+  .card[data-tilt="1"]{transform:none!important}
+}
+@media print{.card[data-tilt="1"]{transform:none!important}}
 </style>
 </head>
 <body>
@@ -1789,5 +1807,52 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
     });
     apply();
   })();</script>
+<script>
+  function bootTilt() {
+    if (window.__GB_TILT_BOUND__) return;
+    window.__GB_TILT_BOUND__ = true;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e) {}
+    var active = null, pending = null, frame = null;
+    function reset(card) {
+      if (!card) return;
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+      card.style.setProperty("--tz", "0px");
+    }
+    function apply() {
+      frame = null;
+      if (!pending) return;
+      var card = pending.card, r = card.getBoundingClientRect();
+      if (r.width && r.height) {
+        var px = (pending.x - r.left) / r.width - .5;
+        var py = (pending.y - r.top) / r.height - .5;
+        card.setAttribute("data-tilt", "1");
+        card.style.setProperty("--ry", (px * 8).toFixed(2) + "deg");
+        card.style.setProperty("--rx", (-py * 8).toFixed(2) + "deg");
+        card.style.setProperty("--tz", "7px");
+      }
+      if (active && active !== card) reset(active);
+      active = card;
+      pending = null;
+    }
+    document.addEventListener("pointermove", function (e) {
+      var card = e.target && e.target.closest ? e.target.closest(".card[data-pid]") : null;
+      if (!card) return;
+      pending = { card: card, x: e.clientX, y: e.clientY };
+      if (frame === null && window.requestAnimationFrame) frame = requestAnimationFrame(apply);
+      else if (frame === null) apply();
+    }, { passive: true });
+    document.addEventListener("pointerout", function (e) {
+      var card = e.target && e.target.closest ? e.target.closest(".card[data-pid]") : null;
+      if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+        reset(card);
+        if (active === card) active = null;
+      }
+    }, { passive: true });
+  }
+bootTilt();
+</script>
 </body>
 </html>
