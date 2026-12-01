@@ -9,6 +9,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Jost:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&family=Lora:wght@400;500;600&family=Karla:wght@300;400;500;600&family=Marcellus&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}
+</script>
+<script type="module">
+  import("three").then(function (m) {
+    window.__GB_THREE_READY__ = m;
+    document.dispatchEvent(new Event("gb:three"));
+  }).catch(function () { window.__GB_THREE_FAILED__ = true; });
+</script>
 
 <!-- ================= CATALOGUE STYLES (also used by the exported file) ================= -->
 <style id="catalogCss">
@@ -434,8 +445,12 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
   --serif:"Cormorant Garamond",Georgia,serif; --sans:"Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
 }
 html,body{height:100%}
-body{background:var(--ed-bg);overflow:hidden}
-.studio{height:100dvh;display:flex;flex-direction:column;background:var(--ed-bg)}
+body{background:radial-gradient(1200px 700px at 8% -10%,rgba(201,164,94,.10),transparent 62%),radial-gradient(900px 600px at 100% 100%,rgba(124,33,54,.08),transparent 60%),var(--ed-bg);overflow:hidden;transition:background-color .35s}
+html[data-theme="noir"] body,html[data-theme="midnight"] body{background-color:#171310}
+#fxParticles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none!important;opacity:.62;transition:opacity .35s}
+html[data-theme="noir"] #fxParticles,html[data-theme="midnight"] #fxParticles{opacity:.9}
+.studio{height:100dvh;display:flex;flex-direction:column;background:transparent;position:relative;z-index:1}
+body.anime-live #grid .card{animation:none!important}
 @keyframes gbStudioFlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 @keyframes gbStudioBeam{0%{background-position:-45% 100%}100%{background-position:145% 100%}}
 /* Magic UI patterns adapted for the editor shell */
@@ -631,6 +646,7 @@ body.preview .stage{background:var(--bg)}
 </head>
 
 <body>
+<canvas id="fxParticles" aria-hidden="true"></canvas>
 <div class="studio">
   <header class="topbar">
     <button class="iconbtn" id="menuBtn" aria-label="Open editor">
@@ -1710,9 +1726,15 @@ body.preview .stage{background:var(--bg)}
     var grid = document.getElementById("grid");
     if (!grid) return;
     var old = grid.querySelector('.card[data-pid="' + id + '"]');
+    var wasAnimated = !!(old && old.hasAttribute("data-animated"));
     var html = cardHTML(state.products[idx], state.meta, idx);
-    if (old) old.outerHTML = html;
-    else { /* card not rendered yet; ignore - full render handles */ }
+    if (old) {
+      old.outerHTML = html;
+      if (wasAnimated) {
+        var fresh = grid.querySelector('.card[data-pid="' + id + '"]');
+        if (fresh) fresh.setAttribute("data-animated", "1");
+      }
+    } else { /* card not rendered yet; ignore - full render handles */ }
   }
   function renderCatalog() {
     var meta = state.meta;
@@ -3765,6 +3787,129 @@ body.preview .stage{background:var(--bg)}
     }, { passive: true });
   }
 
+  /* ---------- Anime.js: staggered card reveal + spring buttons (official CDN) ---------- */
+  function bootAnimeFx() {
+    if (window.__GB_ANIME_BOUND__ || typeof window.anime !== "function") return;
+    window.__GB_ANIME_BOUND__ = true;
+    var a = window.anime;
+    document.body.classList.add("anime-live");
+
+    function animateCards() {
+      var cards = [], all = document.querySelectorAll("#grid .card[data-pid]");
+      for (var i = 0; i < all.length; i++) {
+        if (!all[i].hasAttribute("data-animated")) cards.push(all[i]);
+      }
+      if (!cards.length) return;
+      for (var j = 0; j < cards.length; j++) cards[j].setAttribute("data-animated", "1");
+      try { a.remove(cards); } catch (e) {}
+      a({
+        targets: cards,
+        opacity: [0, 1],
+        translateY: [22, 0],
+        scale: [.985, 1],
+        delay: a.stagger(70, { start: 40 }),
+        duration: 680,
+        easing: "easeOutQuart",
+        complete: function () { try { a.remove(cards); } catch (e) {} }
+      });
+    }
+    document.addEventListener("gb:cards", animateCards);
+    animateCards();
+
+    var sel = "button, .tbtn, .iconbtn, .addmini, .ccopy, .cart-add, .pick-btn, .theme, .save";
+    document.addEventListener("pointerover", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(sel) : null;
+      if (!b || b.disabled || b.contains(e.relatedTarget)) return;
+      try { a.remove(b); } catch (err) {}
+      a({ targets: b, scale: [1, 1.045], duration: 520, easing: "easeOutElastic(1, .55)" });
+    }, { passive: true });
+    document.addEventListener("pointerout", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(sel) : null;
+      if (!b || b.contains(e.relatedTarget)) return;
+      try { a.remove(b); } catch (err) {}
+      a({ targets: b, scale: [1, 1], duration: 420, easing: "easeOutQuart" });
+    }, { passive: true });
+    document.addEventListener("pointerdown", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(sel) : null;
+      if (!b || b.disabled) return;
+      try { a.remove(b); } catch (err) {}
+      a({
+        targets: b,
+        scale: [1, .94],
+        duration: 110,
+        easing: "easeInQuad",
+        complete: function () { a({ targets: b, scale: [.94, 1], duration: 430, easing: "easeOutElastic(1, .6)" }); }
+      });
+    }, { passive: true });
+  }
+
+  /* ---------- Three.js: low-CPU ambient particle field (official CDN) ---------- */
+  function bootParticles(THREE) {
+    if (!THREE || window.__GB_PARTICLES_BOUND__) return;
+    window.__GB_PARTICLES_BOUND__ = true;
+    var canvas = document.getElementById("fxParticles");
+    if (!canvas) return;
+    try {
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+      renderer.setClearColor(0x000000, 0);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(55, 1, .1, 100);
+      camera.position.z = 7;
+      var count = 110, pos = new Float32Array(count * 3);
+      for (var i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - .5) * 11;
+        pos[i * 3 + 1] = (Math.random() - .5) * 7;
+        pos[i * 3 + 2] = (Math.random() - .5) * 4;
+      }
+      var base = pos.slice();
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      var mat = new THREE.PointsMaterial({ color: 0x8a5b3b, size: .06, transparent: true, opacity: .5, depthWrite: false, sizeAttenuation: true });
+      scene.add(new THREE.Points(geo, mat));
+      var tx = 0, ty = 0, mx = 0, my = 0, last = 0, t = 0, lastDark = null;
+
+      function resize() {
+        var w = window.innerWidth || 1280, h = window.innerHeight || 720;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      function isDark() {
+        var th = document.documentElement.getAttribute("data-theme");
+        if (th === "noir" || th === "midnight") return true;
+        try { return !th && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) { return false; }
+      }
+      window.addEventListener("resize", resize, { passive: true });
+      document.addEventListener("pointermove", function (e) {
+        tx = (e.clientX / (window.innerWidth || 1) - .5) * 2;
+        ty = (e.clientY / (window.innerHeight || 1) - .5) * 2;
+      }, { passive: true });
+      resize();
+      function frame(now) {
+        window.requestAnimationFrame(frame);
+        if (document.hidden || now - last < 33) return;
+        last = now; t += .0012;
+        var d = isDark();
+        if (d !== lastDark) {
+          mat.color.setHex(d ? 0xe0c17d : 0x8a5b3b);
+          mat.opacity = d ? .72 : .5;
+          lastDark = d;
+        }
+        mx += (tx - mx) * .035;
+        my += (ty - my) * .035;
+        var pts = scene.children[0];
+        pts.rotation.y = mx * .13 + t * .35;
+        pts.rotation.x = -my * .09;
+        var arr = geo.attributes.position.array;
+        for (var k = 0; k < count; k++) arr[k * 3 + 1] = base[k * 3 + 1] + Math.sin(t * 2 + k * .7) * .16;
+        geo.attributes.position.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+      window.requestAnimationFrame(frame);
+    } catch (e) { /* WebGL/CDN unavailable: CSS gradient fallback stays */ }
+  }
+
   function buildCatalogHTML(useAssets) {
     ASSET_MODE = !!useAssets;
     var liveGrid = document.getElementById("grid");
@@ -4232,6 +4377,9 @@ body.preview .stage{background:var(--bg)}
     });
   }
 
+  bootAnimeFx();
+  if (window.__GB_THREE_READY__) bootParticles(window.__GB_THREE_READY__);
+  document.addEventListener("gb:three", function () { bootParticles(window.__GB_THREE_READY__); });
   bootTilt();
   boot();
 })();
