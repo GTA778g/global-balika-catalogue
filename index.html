@@ -266,7 +266,7 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
 #catalog [hidden]{display:none!important}
 .csfoot-glow{animation:gb-glow 2s ease-in-out infinite}
 
-.card{position:relative;isolation:isolate;transition:transform .32s cubic-bezier(.22,.61,.36,1),box-shadow .32s,border-color .32s;animation:gb-rise .5s ease both}
+.card{position:relative;isolation:isolate;transition:transform .32s cubic-bezier(.22,.61,.36,1),box-shadow .32s,border-color .32s;animation:gb-depth-in .55s cubic-bezier(.22,.61,.36,1) both}
 .card::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;pointer-events:none;background:radial-gradient(70% 55% at 0% 0%,rgba(201,164,94,.19),transparent 62%),radial-gradient(60% 50% at 100% 100%,rgba(124,33,54,.13),transparent 66%);animation:gbAtmos 20s ease-in-out infinite alternate}
 .card::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.28) 48%,transparent 70%);transform:translateX(-130%);transition:opacity .3s}
 .card:hover::after{opacity:1;animation:gbSweep .85s cubic-bezier(.22,.61,.36,1) both}
@@ -403,7 +403,6 @@ html[data-theme="midnight"] .cat-logo{background:#f0d9a8}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
-body{margin:0;background:var(--bg)}
 /* ---- Anime.js-inspired stagger + Three.js-inspired card depth (no library) ---- */
 @keyframes gb-depth-in{
   from{opacity:0;transform:perspective(900px) rotateX(8deg) translateY(20px) scale(.985)}
@@ -422,6 +421,8 @@ body{margin:0;background:var(--bg)}
   .card[data-tilt="1"]{transform:none!important}
 }
 @media print{.card[data-tilt="1"]{transform:none!important}}
+
+body{margin:0;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -1806,9 +1807,7 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
       el.addEventListener("change", function () { if (el === fFabric && sFabric) sFabric.value = fFabric.value; if (el === sFabric && fFabric) fFabric.value = sFabric.value; apply(); });
     });
     apply();
-  })();</script>
-<script>
-  function bootTilt() {
+  })();(function bootTilt() {
     if (window.__GB_TILT_BOUND__) return;
     window.__GB_TILT_BOUND__ = true;
     try {
@@ -1851,8 +1850,6 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
         if (active === card) active = null;
       }
     }, { passive: true });
-  }
-bootTilt();
-</script>
+  })();</script>
 </body>
 </html>
