@@ -3910,6 +3910,39 @@ body.preview .stage{background:var(--bg)}
     } catch (e) { /* WebGL/CDN unavailable: CSS gradient fallback stays */ }
   }
 
+  /* Live data contract for the separate web/PWA app.
+     The app reads catalog-data.json from GitHub Pages, so studio Publish is enough
+     to update both the customer website and the app — no app rebuild needed. */
+  function buildCatalogData() {
+    var oldMode = ASSET_MODE;
+    ASSET_MODE = true;
+    var meta = state.meta || {};
+    var data = {
+      version: 1,
+      app: "global-balika-catalogue",
+      generatedAt: new Date().toISOString(),
+      meta: {
+        brand: meta.brand || "",
+        tagline: meta.tagline || "",
+        whatsapp: meta.whatsapp || "",
+        theme: meta.theme || "ivory",
+        font: meta.font || "classic",
+        scale: meta.scale || 100,
+        lang: meta.lang || "hinglish",
+        logoOn: meta.logoOn !== false,
+        logoSize: meta.logoSize || "md",
+        logo: typeof meta.logo === "string" ? meta.logo : "",
+        team: teamList(meta).map(function (m) { return { name: m.name || "", number: m.number || "" }; }),
+        customFabrics: (meta.customFabrics || []).slice(),
+        customSizes: (meta.customSizes || []).slice()
+      },
+      products: (state.products || []).map(publicProductForExport),
+      upcoming: (state.upcoming || []).map(publicUpcomingForExport)
+    };
+    ASSET_MODE = oldMode;
+    return data;
+  }
+
   function buildCatalogHTML(useAssets) {
     ASSET_MODE = !!useAssets;
     var liveGrid = document.getElementById("grid");
@@ -4295,11 +4328,15 @@ body.preview .stage{background:var(--bg)}
       var repoInfo = await ghAPI("/repos/" + c.owner + "/" + c.repo, "GET", null, c.tok);
       if (repoInfo.status !== 200) { ghMsg("Repo nahi mili — pehle 'Website setup' dabayein.", true); return; }
       var branch = repoInfo.data.default_branch || "main";
-      var files = assets.concat([{ path: "index.html", b64: ghB64(out.html) }]);
-      ghMsg("Upload shuru… " + assets.length + " image files");
-      await ghPublishFiles(c, branch, files, "Update catalogue " + new Date().toISOString());
+      var appData = JSON.stringify(buildCatalogData(), null, 2);
+      var files = assets.concat([
+        { path: "index.html", b64: ghB64(out.html) },
+        { path: "catalog-data.json", b64: ghB64(appData) }
+      ]);
+      ghMsg("Upload shuru… " + assets.length + " image files + app data");
+      await ghPublishFiles(c, branch, files, "Update catalogue + app data " + new Date().toISOString());
       var url = ghShowLink(c.owner, c.repo);
-      ghMsg("Published! Customers ko yehi link dein: " + url + " (" + assets.length + " photos)");
+      ghMsg("Published! Website + app data live: " + url + " (" + assets.length + " photos)");
     } catch (e) {
       ghMsg("Publish nahi hua: " + ((e && e.message) || e), true);
     }
