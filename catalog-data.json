@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-02T05:12:30.711Z",
+  "generatedAt": "2026-12-02T11:07:59.798Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -35,6 +35,28 @@
     "customSizes": []
   },
   "products": [
+    {
+      "id": "pmx60qjplseah",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx60qjplseah/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx60qjplseah/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "",
+          "photos": [],
+          "photo": ""
+        }
+      ],
+      "name": "",
+      "price": "1595",
+      "fabric": "Pure Muslin",
+      "sizes": "40 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796209462857,
+      "isNew": true
+    },
     {
       "id": "pmx4cpzolpyt8",
       "close": "https://gb-photos.global-balika.workers.dev/pmx4cpzolpyt8/close.webp",
@@ -1568,28 +1590,28 @@
   ],
   "upcoming": [
     {
-      "id": "upcoming-1",
+      "id": "pmx4ardhgoon5",
       "name": "Comming soon..",
       "photos": [
         "https://gb-photos.global-balika.workers.dev/pmx4ardhgoon5/up-0.webp"
       ]
     },
     {
-      "id": "upcoming-2",
+      "id": "up17960315678240",
       "name": "Comming soon..",
       "photos": [
         "https://gb-photos.global-balika.workers.dev/pmx0ac0hhz7n2/up-0.webp"
       ]
     },
     {
-      "id": "upcoming-3",
+      "id": "up17960315678251",
       "name": "Comming soon..",
       "photos": [
         "https://gb-photos.global-balika.workers.dev/pmx0aborx4yz9/up-0.webp"
       ]
     },
     {
-      "id": "upcoming-4",
+      "id": "up17960315678252",
       "name": "Comming soon..",
       "photos": [
         "https://gb-photos.global-balika.workers.dev/pmwynsj9j7ane/up-0.webp"
