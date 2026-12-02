@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-02T11:07:59.798Z",
+  "generatedAt": "2026-12-02T11:57:09.981Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -32,9 +32,492 @@
       }
     ],
     "customFabrics": [],
-    "customSizes": []
+    "customSizes": [
+      "38 - 46"
+    ]
   },
   "products": [
+    {
+      "id": "pmx62j9crv5sb",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx62j9crv5sb/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx62j9crv5sb/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Brown",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx62j9crv5sb/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx62j9crv5sb/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1250",
+      "fabric": "Mul Chanderi",
+      "sizes": "40 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796212482075,
+      "isNew": true
+    },
+    {
+      "id": "pmx62gyxjntig",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Green",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/color-0.webp"
+        },
+        {
+          "name": "Rama",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx62gyxjntig/color-1.webp"
+        }
+      ],
+      "name": "",
+      "price": "1250",
+      "fabric": "Cotton",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796212375255,
+      "isNew": true
+    },
+    {
+      "id": "pmx62fvc2udzr",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx62fvc2udzr/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx62fvc2udzr/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx62fvc2udzr/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx62fvc2udzr/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1550",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796212323938,
+      "isNew": true
+    },
+    {
+      "id": "pmx62dlkwjk8f",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx62dlkwjk8f/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx62dlkwjk8f/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Red",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx62dlkwjk8f/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx62dlkwjk8f/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1550",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796212217984,
+      "isNew": true
+    },
+    {
+      "id": "pmx62b1ainnje",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx62b1ainnje/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx62b1ainnje/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx62b1ainnje/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx62b1ainnje/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1650",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796212098378,
+      "isNew": true
+    },
+    {
+      "id": "pmx629dc0tvd9",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx629dc0tvd9/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx629dc0tvd9/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx629dc0tvd9/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx629dc0tvd9/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1650",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796212020672,
+      "isNew": true
+    },
+    {
+      "id": "pmx627t1yywp0",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx627t1yywp0/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx627t1yywp0/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx627t1yywp0/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx627t1yywp0/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1650",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211947734,
+      "isNew": true
+    },
+    {
+      "id": "pmx625my8k41l",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx625my8k41l/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx625my8k41l/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx625my8k41l/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx625my8k41l/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1550",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211846512,
+      "isNew": true
+    },
+    {
+      "id": "pmx6249921e9n",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx6249921e9n/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx6249921e9n/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Rust",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx6249921e9n/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx6249921e9n/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1650",
+      "fabric": "Crepe",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211782102,
+      "isNew": true
+    },
+    {
+      "id": "pmx6223vs51l1",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx6223vs51l1/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx6223vs51l1/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Blue",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx6223vs51l1/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx6223vs51l1/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1695",
+      "fabric": "Crepe",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211681832,
+      "isNew": true
+    },
+    {
+      "id": "pmx6207amkwdl",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx6207amkwdl/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx6207amkwdl/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx6207amkwdl/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx6207amkwdl/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1350",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211592942,
+      "isNew": true
+    },
+    {
+      "id": "pmx61ysm1ythn",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61ysm1ythn/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61ysm1ythn/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61ysm1ythn/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61ysm1ythn/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1625",
+      "fabric": "Crepe",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211527257,
+      "isNew": true
+    },
+    {
+      "id": "pmx61ut0h8w2n",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "White",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/color-0.webp"
+        },
+        {
+          "name": "Brown",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61ut0h8w2n/color-1.webp"
+        }
+      ],
+      "name": "",
+      "price": "2499",
+      "fabric": "Mul Chanderi",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211341153,
+      "isNew": true
+    },
+    {
+      "id": "pmx61qlin8rpe",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/color-0.webp"
+        },
+        {
+          "name": "White",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61qlin8rpe/color-1.webp"
+        }
+      ],
+      "name": "",
+      "price": "1995",
+      "fabric": "Pure Muslin",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796211144815,
+      "isNew": true
+    },
+    {
+      "id": "pmx61n3fic36m",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61n3fic36m/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61n3fic36m/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Brown",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61n3fic36m/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61n3fic36m/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "1795",
+      "fabric": "Mul Chanderi",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796210981406,
+      "isNew": true
+    },
+    {
+      "id": "pmx61hzrxxley",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/1.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/2.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/3.webp"
+      ],
+      "colors": [
+        {
+          "name": "Orange ",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/color-0.webp"
+        },
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/color-1.webp"
+        },
+        {
+          "name": "Purple",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/color-2.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61hzrxxley/color-2.webp"
+        }
+      ],
+      "name": "",
+      "price": "2695",
+      "fabric": "Chinnon",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796210743389,
+      "isNew": true
+    },
+    {
+      "id": "pmx61gthhauiy",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61gthhauiy/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61gthhauiy/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Pink",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61gthhauiy/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61gthhauiy/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "2795",
+      "fabric": "Pure Muslin",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796210688581,
+      "isNew": true
+    },
+    {
+      "id": "pmx61dzut8xsk",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx61dzut8xsk/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx61dzut8xsk/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Yellow",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx61dzut8xsk/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx61dzut8xsk/color-0.webp"
+        }
+      ],
+      "name": "",
+      "price": "2795",
+      "fabric": "Pure Muslin",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796210556869,
+      "isNew": true
+    },
     {
       "id": "pmx60qjplseah",
       "close": "https://gb-photos.global-balika.workers.dev/pmx60qjplseah/close.webp",
@@ -42,9 +525,11 @@
       "extra": [],
       "colors": [
         {
-          "name": "",
-          "photos": [],
-          "photo": ""
+          "name": "Green",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx60qjplseah/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx60qjplseah/color-0.webp"
         }
       ],
       "name": "",
@@ -1589,20 +2074,6 @@
     }
   ],
   "upcoming": [
-    {
-      "id": "pmx4ardhgoon5",
-      "name": "Comming soon..",
-      "photos": [
-        "https://gb-photos.global-balika.workers.dev/pmx4ardhgoon5/up-0.webp"
-      ]
-    },
-    {
-      "id": "up17960315678240",
-      "name": "Comming soon..",
-      "photos": [
-        "https://gb-photos.global-balika.workers.dev/pmx0ac0hhz7n2/up-0.webp"
-      ]
-    },
     {
       "id": "up17960315678251",
       "name": "Comming soon..",
