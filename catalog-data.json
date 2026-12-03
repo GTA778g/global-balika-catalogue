@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-02T11:57:09.981Z",
+  "generatedAt": "2026-12-03T10:29:23.921Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -37,6 +37,42 @@
     ]
   },
   "products": [
+    {
+      "id": "pmx7es9gugs5u",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/1.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/2.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/3.webp"
+      ],
+      "colors": [
+        {
+          "name": "Red ",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/color-0.webp"
+        },
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/color-1.webp"
+        }
+      ],
+      "name": "GB-11047 3PF",
+      "price": "2295",
+      "fabric": "Georgette",
+      "sizes": "40 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796293523694,
+      "isNew": true
+    },
     {
       "id": "pmx62j9crv5sb",
       "close": "https://gb-photos.global-balika.workers.dev/pmx62j9crv5sb/close.webp",
