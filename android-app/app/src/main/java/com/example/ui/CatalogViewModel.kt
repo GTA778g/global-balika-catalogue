@@ -437,7 +437,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     val clamped = newSets.coerceIn(1, 99)
     val updated =
       cartFlow.value.map { item ->
-        if (item.productId == productId && item.colorName == colorName) {
+        if (item.productId == productId && item.colorName.equals(colorName, ignoreCase = true)) {
           item.copy(sets = clamped)
         } else {
           item
@@ -449,7 +449,9 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
   fun removeFromCart(productId: String, colorName: String) {
     val updated =
-      cartFlow.value.filterNot { it.productId == productId && it.colorName == colorName }
+      cartFlow.value.filterNot {
+        it.productId == productId && it.colorName.equals(colorName, ignoreCase = true)
+      }
     cartFlow.value = updated
     cartShareBatchIndexFlow.value = 0
     repository.saveCart(updated)
@@ -507,12 +509,14 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     val items = cartFlow.value
     if (items.isEmpty() || preparingShareFlow.value) return
 
+    val useBundles = items.size > 10
+    val bundleIndex = cartShareBatchIndexFlow.value
+    val bundleTotal = if (useBundles) (items.size + 5) / 6 else 1
     val batchItems: List<CartItem> =
-      if (items.size <= 10) {
+      if (!useBundles) {
         items
       } else {
-        val batchIdx = cartShareBatchIndexFlow.value
-        val start = batchIdx * 6
+        val start = bundleIndex * 6
         val end = minOf(start + 6, items.size)
         if (start < end) items.subList(start, end) else items.take(6)
       }
@@ -522,17 +526,30 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
       val meta = catalogFlow.value.meta
       val palette = activePalette(meta)
       val uris = mutableListOf<Uri>()
-      batchItems.forEachIndexed { idx, item ->
-        val uri =
-          ShareCardGenerator.generateCartItemCardUri(
-            context = context,
-            meta = meta,
-            palette = palette,
-            item = item,
-            index = idx,
-          )
-        if (uri != null) uris.add(uri)
+
+      if (useBundles) {
+        ShareCardGenerator.generateCartBundleUri(
+          context = context,
+          meta = meta,
+          palette = palette,
+          items = batchItems,
+          bundleIndex = bundleIndex,
+          bundleTotal = bundleTotal,
+        )?.let { uris.add(it) }
+      } else {
+        batchItems.forEachIndexed { idx, item ->
+          val uri =
+            ShareCardGenerator.generateCartItemCardUri(
+              context = context,
+              meta = meta,
+              palette = palette,
+              item = item,
+              index = idx,
+            )
+          if (uri != null) uris.add(uri)
+        }
       }
+
       preparingShareFlow.value = false
       if (uris.isNotEmpty()) {
         val shared =
@@ -543,21 +560,6 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
       } else {
         toastFlow.value = "Could not prepare photo cards."
       }
-    }
-  }
-
-  fun sendCartOnWhatsApp(context: Context, errorNoNumber: String, errorLaunch: String) {
-    val items = cartFlow.value
-    if (items.isEmpty()) return
-    val salesman = uiState.value.selectedSalesman
-    val digits = salesman?.cleanDigits().orEmpty()
-    if (digits.isBlank()) {
-      toastFlow.value = errorNoNumber
-      return
-    }
-    val opened = ShareCardGenerator.openWhatsAppOrder(context, digits, items)
-    if (!opened) {
-      toastFlow.value = errorLaunch
     }
   }
 

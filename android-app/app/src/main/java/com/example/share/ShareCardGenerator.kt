@@ -122,6 +122,154 @@ object ShareCardGenerator {
       )
     }
 
+  /**
+   * Website-parity hybrid bundle: when the cart has more than 10 designs, six 1080×1740
+   * detail cards are packed into one lightweight 2×3 photo sheet. This keeps WhatsApp
+   * photo limits comfortable while every detail still travels on the photo itself.
+   */
+  suspend fun generateCartBundleUri(
+    context: Context,
+    meta: CatalogMeta,
+    palette: BrandPalette,
+    items: List<CartItem>,
+    bundleIndex: Int,
+    bundleTotal: Int,
+  ): Uri? =
+    withContext(Dispatchers.IO) {
+      if (items.isEmpty()) return@withContext null
+
+      val cardUris =
+        items.mapIndexedNotNull { index, item ->
+          generateCartItemCardUri(
+            context = context,
+            meta = meta,
+            palette = palette,
+            item = item,
+            index = (bundleIndex * 6) + index,
+          )
+        }
+      if (cardUris.isEmpty()) return@withContext null
+
+      val decodeOptions = BitmapFactory.Options().apply { inSampleSize = 2 }
+      val cardBitmaps =
+        cardUris.mapNotNull { uri ->
+          runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+              BitmapFactory.decodeStream(stream, null, decodeOptions)
+            }
+          }.getOrNull()
+        }
+      cardUris.forEach { uri ->
+        runCatching { context.contentResolver.delete(uri, null, null) }
+      }
+      if (cardBitmaps.isEmpty()) return@withContext null
+
+      val cardWidth = CARD_WIDTH / 2
+      val cardHeight = CARD_HEIGHT / 2
+      val columns = 2
+      val gap = 14
+      val pad = 22
+      val header = 78
+      val rows = (cardBitmaps.size + columns - 1) / columns
+      val bundleWidth = columns * cardWidth + (columns - 1) * gap + pad * 2
+      val bundleHeight = header + rows * cardHeight + (rows - 1) * gap + pad
+
+      val bundle = Bitmap.createBitmap(bundleWidth, bundleHeight, Bitmap.Config.ARGB_8888)
+      try {
+        val canvas = Canvas(bundle)
+        canvas.drawColor(palette.cardCanvasBackground)
+
+        val outerBorder =
+          Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 3f
+            color = palette.cardCanvasAccent
+            alpha = 110
+          }
+        canvas.drawRoundRect(
+          RectF(4f, 4f, bundleWidth - 4f, bundleHeight - 4f),
+          18f,
+          18f,
+          outerBorder,
+        )
+
+        val serifTypeface =
+          ResourcesCompat.getFont(context, R.font.cormorant_garamond) ?: Typeface.SERIF
+        val sansTypeface =
+          ResourcesCompat.getFont(context, R.font.jost) ?: Typeface.SANS_SERIF
+
+        val brand = meta.brand.ifBlank { "Global Balika" }
+        val headerPaint =
+          Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create(serifTypeface, Typeface.BOLD)
+            textSize = 32f
+            color = palette.cardCanvasPrimaryText
+          }
+        canvas.drawText(
+          truncateText("$brand — Photo Bundle", headerPaint, bundleWidth - pad * 2 - 100f),
+          pad.toFloat(),
+          48f,
+          headerPaint,
+        )
+
+        val pagePaint =
+          Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = sansTypeface
+            textSize = 24f
+            textAlign = Paint.Align.RIGHT
+            color = palette.cardCanvasMutedText
+          }
+        canvas.drawText(
+          "${bundleIndex + 1} / $bundleTotal",
+          (bundleWidth - pad).toFloat(),
+          48f,
+          pagePaint,
+        )
+
+        val cardFramePaint =
+          Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+            color = palette.cardCanvasAccent
+            alpha = 90
+          }
+        val cardBitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+
+        cardBitmaps.forEachIndexed { index, cardBitmap ->
+          val column = index % columns
+          val row = index / columns
+          val left = (pad + column * (cardWidth + gap)).toFloat()
+          val top = (header + row * (cardHeight + gap)).toFloat()
+          val destination =
+            RectF(left, top, left + cardWidth.toFloat(), top + cardHeight.toFloat())
+          canvas.drawBitmap(cardBitmap, null, destination, cardBitmapPaint)
+          canvas.drawRoundRect(destination, 8f, 8f, cardFramePaint)
+        }
+
+        val outDir = File(context.cacheDir, "shared_cards").apply { mkdirs() }
+        val cutoff = System.currentTimeMillis() - 3_600_000L
+        outDir.listFiles()?.forEach { old ->
+          if (old.lastModified() < cutoff) {
+            old.delete()
+          }
+        }
+        val outFile =
+          File(outDir, "gb_bundle_${bundleIndex + 1}_${System.currentTimeMillis()}.png")
+        FileOutputStream(outFile).use { fos ->
+          bundle.compress(Bitmap.CompressFormat.PNG, 95, fos)
+        }
+
+        FileProvider.getUriForFile(
+          context,
+          "${context.packageName}.fileprovider",
+          outFile,
+        )
+      } finally {
+        cardBitmaps.forEach { bitmap -> if (!bitmap.isRecycled) bitmap.recycle() }
+        if (!bundle.isRecycled) bundle.recycle()
+      }
+    }
+
   fun shareSingleImageUri(context: Context, uri: Uri, title: String): Boolean {
     val intent =
       Intent(Intent.ACTION_SEND).apply {

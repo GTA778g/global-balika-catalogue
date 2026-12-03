@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -35,7 +36,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,14 +49,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,9 +63,9 @@ import com.example.i18n.AppStrings
 import com.example.model.CartItem
 import com.example.model.TeamMember
 import com.example.model.colorSwatchForName
-import com.example.share.ShareCardGenerator
 import com.example.ui.CatalogUiState
 import com.example.ui.components.CatalogImage
+import com.example.ui.theme.LocalBrandPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,12 +77,11 @@ fun CartScreen(
   onRemoveItem: (String, String) -> Unit,
   onClearCart: () -> Unit,
   onSelectSalesman: (TeamMember) -> Unit,
-  onSendWhatsApp: () -> Unit,
   onSharePhotoBatch: () -> Unit,
   onNextBatch: () -> Unit,
   onPrevBatch: () -> Unit,
 ) {
-  val orderPreview = remember(state.cartItems) { ShareCardGenerator.buildWhatsAppOrderText(state.cartItems) }
+  val palette = LocalBrandPalette.current
 
   Scaffold(
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -218,12 +215,18 @@ fun CartScreen(
               color = MaterialTheme.colorScheme.onPrimaryContainer,
               fontWeight = FontWeight.SemiBold,
             )
-            Text(
-              text = state.totalCartSets.toString(),
-              style = MaterialTheme.typography.headlineMedium,
-              color = MaterialTheme.colorScheme.onPrimaryContainer,
-              fontWeight = FontWeight.Bold,
-            )
+            Crossfade(
+              targetState = state.totalCartSets,
+              animationSpec = tween(220),
+              label = "cart_total_sets",
+            ) { total ->
+              Text(
+                text = total.toString(),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                fontWeight = FontWeight.Bold,
+              )
+            }
           }
         }
       }
@@ -305,66 +308,12 @@ fun CartScreen(
         }
       }
 
-      // Compact WhatsApp Order Preview + Send CTA
+      // Photo-only hybrid sharing (<=10 individual cards, >10 in six-photo bundles)
       item {
         Card(
           shape = RoundedCornerShape(18.dp),
           colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-          modifier = Modifier.fillMaxWidth(),
-        ) {
-          Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-          ) {
-            Text(
-              text = strings.orderPreview,
-              style = MaterialTheme.typography.titleMedium,
-              color = MaterialTheme.colorScheme.primary,
-              fontWeight = FontWeight.SemiBold,
-            )
-
-            Surface(
-              shape = RoundedCornerShape(12.dp),
-              color = MaterialTheme.colorScheme.surface,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-              modifier = Modifier.fillMaxWidth(),
-            ) {
-              Text(
-                text = orderPreview,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(12.dp),
-              )
-            }
-
-            Button(
-              onClick = onSendWhatsApp,
-              shape = RoundedCornerShape(14.dp),
-              modifier =
-                Modifier
-                  .fillMaxWidth()
-                  .height(50.dp)
-                  .testTag("send_whatsapp_button"),
-            ) {
-              Icon(
-                imageVector = Icons.AutoMirrored.Outlined.Send,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(modifier = Modifier.width(8.dp))
-              Text(strings.sendOnWhatsApp)
-            }
-          }
-        }
-      }
-
-      // Photo Share Cards (<=10 individual, >10 in 6-photo bundles + Next batch)
-      item {
-        Card(
-          shape = RoundedCornerShape(18.dp),
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-          border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+          border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.48f)),
           modifier =
             Modifier
               .fillMaxWidth()
@@ -392,6 +341,7 @@ fun CartScreen(
                 onClick = onSharePhotoBatch,
                 enabled = !state.isPreparingShare,
                 shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.62f)),
                 modifier =
                   Modifier
                     .fillMaxWidth()
@@ -419,6 +369,7 @@ fun CartScreen(
                 onClick = onSharePhotoBatch,
                 enabled = !state.isPreparingShare,
                 shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.62f)),
                 modifier =
                   Modifier
                     .fillMaxWidth()

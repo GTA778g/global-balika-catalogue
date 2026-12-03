@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,6 +62,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -123,16 +127,35 @@ fun ProductDetailScreen(
 
   val palette = LocalBrandPalette.current
   val visibleColors = remember(product.id) { product.visibleColors() }
-  val galleryPhotos = remember(product.id) { product.galleryPhotos() }
-
   var selectedColor by remember(product.id) { mutableStateOf(visibleColors.firstOrNull()) }
+  var colorConfirmed by remember(product.id) { mutableStateOf(false) }
   var sets by remember(product.id) { mutableIntStateOf(1) }
-  var activeColorCarousel by remember { mutableStateOf<ProductColor?>(null) }
+  var activeColorCarousel by remember(product.id) { mutableStateOf<ProductColor?>(null) }
+
+  val baseGalleryPhotos = remember(product.id) { product.galleryPhotos() }
+  val selectedColorPhotos =
+    remember(product.id, selectedColor?.cleanName()) {
+      selectedColor?.let { product.photosForColor(it) }.orEmpty()
+    }
+  val galleryPhotos =
+    remember(baseGalleryPhotos, selectedColorPhotos) {
+      (baseGalleryPhotos + selectedColorPhotos).distinct()
+    }
 
   val pagerState = rememberPagerState(pageCount = { maxOf(1, galleryPhotos.size) })
   val coroutineScope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
   val context = LocalContext.current
+
+  LaunchedEffect(selectedColor?.cleanName(), colorConfirmed) {
+    if (!colorConfirmed) return@LaunchedEffect
+    val targetPhoto =
+      selectedColor?.let { product.photosForColor(it).firstOrNull() } ?: return@LaunchedEffect
+    val targetIndex = galleryPhotos.indexOf(targetPhoto)
+    if (targetIndex >= 0 && targetIndex != pagerState.currentPage) {
+      pagerState.animateScrollToPage(targetIndex)
+    }
+  }
 
   Scaffold(
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -205,7 +228,7 @@ fun ProductDetailScreen(
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column {
-          HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+          HorizontalDivider(color = palette.goldAccent.copy(alpha = 0.55f))
           Row(
             modifier =
               Modifier
@@ -247,11 +270,13 @@ fun ProductDetailScreen(
 
             Button(
               onClick = {
-                onAddToCart(product, selectedColor, sets)
+                val addColor = selectedColor ?: visibleColors.firstOrNull()
+                onAddToCart(product, addColor, sets)
                 coroutineScope.launch {
+                  val colourSuffix = addColor?.cleanName()?.let { " · $it" }.orEmpty()
                   val res =
                     snackbarHostState.showSnackbar(
-                      message = "${strings.addedToCart} (${sets} ${strings.setLabel})",
+                      message = "${strings.addedToCart}$colourSuffix (${sets} ${strings.setLabel})",
                       actionLabel = strings.viewCart,
                     )
                   if (res == SnackbarResult.ActionPerformed) {
@@ -485,22 +510,33 @@ fun ProductDetailScreen(
               visibleColors.forEachIndexed { idx, color ->
                 val isSelected = selectedColor?.cleanName() == color.cleanName()
                 val photoCount = color.allPhotos().size
+                val chipContainer by
+                  animateColorAsState(
+                    targetValue =
+                      if (isSelected) MaterialTheme.colorScheme.primaryContainer
+                      else MaterialTheme.colorScheme.surfaceContainerLow,
+                    animationSpec = tween(220),
+                    label = "colour_chip_bg",
+                  )
+                val chipBorder by
+                  animateColorAsState(
+                    targetValue =
+                      if (isSelected) MaterialTheme.colorScheme.primary
+                      else MaterialTheme.colorScheme.outline,
+                    animationSpec = tween(220),
+                    label = "colour_chip_border",
+                  )
+                val chipBorderWidth by
+                  animateDpAsState(
+                    targetValue = if (isSelected) 2.dp else 1.dp,
+                    animationSpec = tween(180),
+                    label = "colour_chip_width",
+                  )
                 Surface(
-                  onClick = {
-                    selectedColor = color
-                    activeColorCarousel = color
-                  },
+                  onClick = { activeColorCarousel = color },
                   shape = RoundedCornerShape(50),
-                  color =
-                    if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainerLow,
-                  border =
-                    BorderStroke(
-                      width = if (isSelected) 2.dp else 1.dp,
-                      color =
-                        if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
-                    ),
+                  color = chipContainer,
+                  border = BorderStroke(chipBorderWidth, chipBorder),
                   modifier =
                     Modifier
                       .minimumInteractiveComponentSize()
@@ -709,16 +745,27 @@ fun ProductDetailScreen(
           ) {
             repeat(colorPhotos.size) { dotIdx ->
               val active = colorPagerState.currentPage == dotIdx
+              val dotSize by
+                animateDpAsState(
+                  targetValue = if (active) 8.dp else 6.dp,
+                  animationSpec = tween(180),
+                  label = "colour_dot_size",
+                )
+              val dotColor by
+                animateColorAsState(
+                  targetValue =
+                    if (active) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant,
+                  animationSpec = tween(180),
+                  label = "colour_dot_colour",
+                )
               Box(
                 modifier =
                   Modifier
                     .padding(horizontal = 3.dp)
-                    .size(if (active) 8.dp else 6.dp)
+                    .size(dotSize)
                     .clip(CircleShape)
-                    .background(
-                      if (active) MaterialTheme.colorScheme.primary
-                      else MaterialTheme.colorScheme.outlineVariant,
-                    ),
+                    .background(dotColor),
               )
             }
           }
@@ -727,6 +774,7 @@ fun ProductDetailScreen(
         Button(
           onClick = {
             selectedColor = tappedColor
+            colorConfirmed = true
             activeColorCarousel = null
           },
           shape = RoundedCornerShape(14.dp),

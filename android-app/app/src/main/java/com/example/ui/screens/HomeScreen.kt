@@ -1,10 +1,24 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,6 +91,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -149,7 +165,11 @@ fun HomeScreen(
   Scaffold(
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
     bottomBar = {
-      if (state.cartItems.isNotEmpty()) {
+      AnimatedVisibility(
+        visible = state.cartItems.isNotEmpty(),
+        enter = slideInVertically(tween(260)) { fullHeight -> fullHeight } + fadeIn(tween(200)),
+        exit = slideOutVertically(tween(200)) { fullHeight -> fullHeight } + fadeOut(tween(160)),
+      ) {
         StickyCartBar(
           itemCount = state.cartItems.size,
           totalSets = state.totalCartSets,
@@ -176,6 +196,15 @@ fun HomeScreen(
           modifier =
             Modifier
               .fillMaxWidth()
+              .background(
+                Brush.verticalGradient(
+                  listOf(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.07f),
+                    MaterialTheme.colorScheme.surface,
+                    MaterialTheme.colorScheme.surface,
+                  ),
+                )
+              )
               .statusBarsPadding()
               .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
@@ -361,9 +390,13 @@ fun HomeScreen(
         }
       }
 
-      HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+      GoldShimmerDivider()
 
-      if (state.updatePrompt.shouldShowBanner) {
+      AnimatedVisibility(
+        visible = state.updatePrompt.shouldShowBanner,
+        enter = fadeIn(tween(220)) + slideInVertically(tween(260)) { height -> -height / 4 },
+        exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { height -> -height / 6 },
+      ) {
         UpdateAvailableBanner(
           prompt = state.updatePrompt,
           strings = strings,
@@ -871,18 +904,31 @@ private fun ProductGridCard(
   val imageRatio = if (isCompact) 0.85f else 0.75f
   val contentPadH = if (isCompact) 9.dp else 12.dp
   val contentPadV = if (isCompact) 7.dp else 10.dp
+  val interactionSource = remember { MutableInteractionSource() }
+  val isPressed by interactionSource.collectIsPressedAsState()
+  val cardScale by
+    animateFloatAsState(
+      targetValue = if (isPressed) 0.975f else 1f,
+      animationSpec = tween(120),
+      label = "product_card_press",
+    )
 
   Card(
     onClick = onClick,
+    interactionSource = interactionSource,
     shape = RoundedCornerShape(if (isCompact) 14.dp else 18.dp),
     colors =
       CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
       ),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.42f)),
     modifier =
       Modifier
         .fillMaxWidth()
+        .graphicsLayer {
+          scaleX = cardScale
+          scaleY = cardScale
+        }
         .testTag("product_card_${product.id}"),
   ) {
     Column {
@@ -1132,6 +1178,42 @@ private fun UpcomingPreviewDialog(
       }
     }
   }
+}
+
+@Composable
+private fun GoldShimmerDivider() {
+  val palette = LocalBrandPalette.current
+  val transition = rememberInfiniteTransition(label = "gold_line")
+  val shift by
+    transition.animateFloat(
+      initialValue = 0f,
+      targetValue = 1f,
+      animationSpec =
+        infiniteRepeatable(
+          animation = tween(durationMillis = 2600, easing = LinearEasing),
+          repeatMode = RepeatMode.Restart,
+        ),
+      label = "gold_line_shift",
+    )
+  val startX = shift * 1200f - 400f
+  val brush =
+    Brush.horizontalGradient(
+      colors =
+        listOf(
+          palette.goldAccent.copy(alpha = 0.05f),
+          palette.goldAccent.copy(alpha = 0.9f),
+          palette.goldAccent.copy(alpha = 0.05f),
+        ),
+      startX = startX,
+      endX = startX + 420f,
+    )
+  Box(
+    modifier =
+      Modifier
+        .fillMaxWidth()
+        .height(2.dp)
+        .background(brush),
+  )
 }
 
 @Composable
