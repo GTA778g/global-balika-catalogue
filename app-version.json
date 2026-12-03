@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
+  "versionCode": 3,
+  "versionName": "1.2",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "c4bb348468ebba872f4f352837e7b019ca0d5bfc1d321b1cf1d8cbd8a5538785",
-  "changelog": "Add Android bridge app source and GitHub Actions APK pipeline"
+  "sha256": "e72df98db81a7abeb032f6b67072b06a53cff19fa5f973a3fa413c246eb55884",
+  "changelog": "Test in-app update bridge v1.2"
 }
