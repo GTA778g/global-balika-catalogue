@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
+  "versionCode": 4,
+  "versionName": "1.3",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "e72df98db81a7abeb032f6b67072b06a53cff19fa5f973a3fa413c246eb55884",
-  "changelog": "Test in-app update bridge v1.2"
+  "sha256": "68f839c532170f9b02d5563f704146994e8311ab17ebdee8c7259575d86de9b0",
+  "changelog": "feat: photo-only hybrid bundles, colour selection fix and premium animations (v1.3)"
 }
