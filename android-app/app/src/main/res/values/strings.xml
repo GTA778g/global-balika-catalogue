@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Global Balika</string>
+    <string name="brand_tagline_default">Ethnic-Wear Wholesale Catalogue</string>
+    <string name="cd_brand_logo">Global Balika brand logo</string>
+    <string name="cd_refresh_catalogue">Refresh catalogue</string>
+    <string name="cd_search">Search designs</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_cart">Open cart</string>
+    <string name="cd_share">Share look card</string>
+    <string name="cd_decrease_set">Decrease set count</string>
+    <string name="cd_increase_set">Increase set count</string>
+    <string name="cd_remove_item">Remove item from cart</string>
+</resources>
