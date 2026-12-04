@@ -1,12 +1,12 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-03T10:29:23.921Z",
+  "generatedAt": "2026-12-04T06:08:18.298Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
     "whatsapp": "",
-    "theme": "blush",
+    "theme": "sand",
     "font": "minimal",
     "scale": 115,
     "lang": "english",
@@ -34,9 +34,80 @@
     "customFabrics": [],
     "customSizes": [
       "38 - 46"
+    ],
+    "customColors": [
+      "Rani"
     ]
   },
   "products": [
+    {
+      "id": "pmx8kre8xroqd",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Coffee",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/color-0.webp"
+        },
+        {
+          "name": "Green",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/color-1.webp"
+        }
+      ],
+      "name": "",
+      "price": "2095",
+      "fabric": "Crepe",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796364027105,
+      "isNew": true
+    },
+    {
+      "id": "pmx8kmmg538s8",
+      "close": "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/color-0.webp"
+        },
+        {
+          "name": "Yellow",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmx8kmmg538s8/color-1.webp"
+        }
+      ],
+      "name": "GB-10955 3PM",
+      "price": "2150",
+      "fabric": "Crepe",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796363804453,
+      "isNew": true
+    },
     {
       "id": "pmx7es9gugs5u",
       "close": "https://gb-photos.global-balika.workers.dev/pmx7es9gugs5u/close.webp",
