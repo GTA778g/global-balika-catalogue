@@ -1758,6 +1758,35 @@ body.preview .stage{background:var(--bg)}
       }
     } else { /* card not rendered yet; ignore - full render handles */ }
   }
+  function prependCard(p) {
+    var grid = document.getElementById("grid");
+    if (!grid || !p) return;
+    if (!state.products.length) { renderCatalog(); return; }
+    if (grid.querySelector(".empty")) grid.innerHTML = "";
+    grid.insertAdjacentHTML("afterbegin", cardHTML(p, state.meta, 0));
+    window.__GB_PRODUCTS__ = state.products;
+    window.__GB_RENDERED__ = Math.min(state.products.length, (window.__GB_RENDERED__ || 0) + 1);
+  }
+  function removeCard(id) {
+    var grid = document.getElementById("grid");
+    if (!grid) return;
+    var node = grid.querySelector('.card[data-pid="' + id + '"]');
+    if (node) node.remove();
+    window.__GB_PRODUCTS__ = state.products;
+    window.__GB_RENDERED__ = Math.max(0, (window.__GB_RENDERED__ || 0) - 1);
+    if (!state.products.length) grid.innerHTML = '<div class="empty">No products yet — add your first product in the editor.</div>';
+  }
+  function moveCard(id, dir) {
+    var grid = document.getElementById("grid");
+    if (!grid) return;
+    var node = grid.querySelector('.card[data-pid="' + id + '"]');
+    if (!node) return;
+    var sibling = dir < 0 ? node.previousElementSibling : node.nextElementSibling;
+    if (sibling && sibling.classList.contains("card")) {
+      if (dir < 0) grid.insertBefore(node, sibling);
+      else grid.insertBefore(sibling, node);
+    } else { renderCatalog(); }
+  }
   function renderCatalog() {
     var meta = state.meta;
     updateStats();
@@ -1990,14 +2019,80 @@ body.preview .stage{background:var(--bg)}
     list.insertAdjacentHTML("beforeend", all.slice(start, end).map(function (p, i) { return productItemHTML(p, start + i); }).join(""));
     window.__GB_EDITOR_RENDERED__ = end;
   }
+  function renumberEditorItems() {
+    var list = document.getElementById("productList");
+    if (!list) return;
+    Array.prototype.forEach.call(list.querySelectorAll(".pitem"), function (node) {
+      var id = node.getAttribute("data-id");
+      var idx = -1;
+      for (var i = 0; i < state.products.length; i++) {
+        if (state.products[i].id === id) { idx = i; break; }
+      }
+      var num = node.querySelector(".pnum");
+      if (num && idx >= 0) num.textContent = String(idx + 1).padStart(2, "0");
+    });
+  }
+  function patchProductItem(p) {
+    if (!p) return;
+    var list = document.getElementById("productList");
+    if (!list) return;
+    var old = list.querySelector('.pitem[data-id="' + p.id + '"]');
+    if (!old) return;
+    var scrollTop = list.scrollTop;
+    var idx = indexOf(p);
+    var wasOpen = old.classList.contains("open");
+    old.outerHTML = productItemHTML(p, idx);
+    var fresh = list.querySelector('.pitem[data-id="' + p.id + '"]');
+    if (fresh && wasOpen !== !!ui.open[p.id]) fresh.classList.toggle("open", !!ui.open[p.id]);
+    list.scrollTop = scrollTop;
+    var c = document.getElementById("pCount");
+    if (c) c.textContent = String(state.products.length);
+  }
+  function editorRenderDone() { return (window.__GB_EDITOR_RENDERED__ || 0) >= (state.products || []).length; }
+  function addEditorItem(p, atTop) {
+    if (!editorRenderDone()) { renderEditor(); return; }
+    var list = document.getElementById("productList");
+    if (!list || !p) return;
+    var html = productItemHTML(p, indexOf(p));
+    if (atTop) list.insertAdjacentHTML("afterbegin", html);
+    else list.insertAdjacentHTML("beforeend", html);
+    window.__GB_EDITOR_RENDERED__ = Math.min(state.products.length, (window.__GB_EDITOR_RENDERED__ || 0) + 1);
+    renumberEditorItems();
+    var c = document.getElementById("pCount");
+    if (c) c.textContent = String(state.products.length);
+  }
+  function removeEditorItem(id) {
+    if (!editorRenderDone()) { renderEditor(); return; }
+    var list = document.getElementById("productList");
+    if (!list) return;
+    var node = list.querySelector('.pitem[data-id="' + id + '"]');
+    if (!node) return;
+    node.remove();
+    window.__GB_EDITOR_RENDERED__ = Math.max(0, (window.__GB_EDITOR_RENDERED__ || 0) - 1);
+    renumberEditorItems();
+    var c = document.getElementById("pCount");
+    if (c) c.textContent = String(state.products.length);
+  }
+  function moveEditorItem(id, dir) {
+    if (!editorRenderDone()) { renderEditor(); return; }
+    var list = document.getElementById("productList");
+    if (!list) return;
+    var node = list.querySelector('.pitem[data-id="' + id + '"]');
+    if (!node) return;
+    var sibling = dir < 0 ? node.previousElementSibling : node.nextElementSibling;
+    if (!sibling) return;
+    if (dir < 0) list.insertBefore(node, sibling);
+    else list.insertBefore(sibling, node);
+    renumberEditorItems();
+  }
+  var editorRenderToken = 0;
   function renderEditor() {
     var list = document.getElementById("productList");
+    var all = state.products || [];
+    var token = ++editorRenderToken;
     list.innerHTML = "";
     window.__GB_EDITOR_RENDERED__ = 0;
-    /* Saare products editor me dikhte hain — delete/remove ke liye scroll/search karne ki zarurat nahi.
-       Collapsed product ka body tabhi banta hai jab use kholein. */
-    appendEditorItems((state.products || []).length);
-    document.getElementById("pCount").textContent = String(state.products.length);
+    document.getElementById("pCount").textContent = String(all.length);
     document.getElementById("logoMono").textContent = monogram(state.meta.brand);
     document.getElementById("mBrand").value = state.meta.brand;
     document.getElementById("mTagline").value = state.meta.tagline;
@@ -2028,6 +2123,19 @@ body.preview .stage{background:var(--bg)}
     if (logoSize) logoSize.value = state.meta.logoSize || "md";
     renderTeamEditor();
     renderUpcomingEditor();
+
+    /* Chunked render keeps the editor responsive as products grow. */
+    var CHUNK = all.length > 60 ? 18 : 40;
+    function step() {
+      if (token !== editorRenderToken) return;
+      var remaining = all.length - (window.__GB_EDITOR_RENDERED__ || 0);
+      if (remaining <= 0) return;
+      appendEditorItems(Math.min(CHUNK, remaining));
+      if ((window.__GB_EDITOR_RENDERED__ || 0) < all.length) {
+        (window.requestAnimationFrame || function (fn) { setTimeout(fn, 16); })(step);
+      }
+    }
+    step();
   }
   function renderTeamEditor() {
     var box = document.getElementById("teamList");
@@ -2121,19 +2229,19 @@ body.preview .stage{background:var(--bg)}
     if (act === "clear") {
       if (extraIdx >= 0) p.extra.splice(extraIdx, 1);
       else p[slot] = "";
-      renderEditor(); refreshCardById(p.id); scheduleSave();
+      patchProductItem(p); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "addextra") {
       if (p.extra.length >= 12) { toast("Maximum 12 extra photos"); return; }
       p.extra.push("");
-      renderEditor(); refreshCardById(p.id); scheduleSave();
+      patchProductItem(p); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "rmextra") {
       var rmIdx = parseInt(actEl.getAttribute("data-index"), 10);
       if (rmIdx >= 0 && rmIdx < p.extra.length) p.extra.splice(rmIdx, 1);
-      renderEditor(); refreshCardById(p.id); scheduleSave();
+      patchProductItem(p); refreshCardById(p.id); scheduleSave();
       return;
     }
     var cIdx = parseInt(actEl.getAttribute("data-index"), 10);
@@ -2147,16 +2255,16 @@ body.preview .stage{background:var(--bg)}
       var duplicate = (p.colors || []).some(function (c, idx) {
         return idx !== cIdx && String((c && c.name) || "").toLowerCase() === newColor.toLowerCase();
       });
-      if (duplicate) { toast("Ye colour is product me already hai"); renderEditor(); return; }
+      if (duplicate) { toast("Ye colour is product me already hai"); return; }
       if (p.colors && cIdx >= 0 && p.colors[cIdx]) p.colors[cIdx].name = newColor;
-      renderEditor(); refreshCardById(p.id); scheduleSave();
+      patchProductItem(p); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "cadd") {
       if (!Array.isArray(p.colors)) p.colors = [];
       if (p.colors.length >= 8) { toast("Maximum 8 colours"); return; }
       p.colors.push({ name: "", photos: [], photo: "" });
-      renderEditor(); refreshCardById(p.id); scheduleSave();
+      patchProductItem(p); refreshCardById(p.id); scheduleSave();
       return;
     }
     if (act === "cpick") {
@@ -2170,21 +2278,21 @@ body.preview .stage{background:var(--bg)}
         if (!Array.isArray(clr.photos)) clr.photos = colorPhotos(clr);
         if (isFinite(pi) && pi >= 0 && pi < clr.photos.length) clr.photos.splice(pi, 1);
         clr.photo = clr.photos[0] || "";
-        renderEditor(); refreshCardById(p.id); scheduleSave();
+        patchProductItem(p); refreshCardById(p.id); scheduleSave();
       }
       return;
     }
     if (act === "crm") {
-      if (p.colors && cIdx >= 0 && cIdx < p.colors.length) { p.colors.splice(cIdx, 1); renderEditor(); refreshCardById(p.id); scheduleSave(); }
+      if (p.colors && cIdx >= 0 && cIdx < p.colors.length) { p.colors.splice(cIdx, 1); patchProductItem(p); refreshCardById(p.id); scheduleSave(); }
       return;
     }
     if (act === "up" && idx > 0) {
       state.products.splice(idx - 1, 0, state.products.splice(idx, 1)[0]);
-      renderEditor(); renderCatalog(); scheduleSave(); return;
+      moveEditorItem(p.id, -1); moveCard(p.id, -1); updateStats(); scheduleSave(); return;
     }
     if (act === "down" && idx < state.products.length - 1) {
       state.products.splice(idx + 1, 0, state.products.splice(idx, 1)[0]);
-      renderEditor(); renderCatalog(); scheduleSave(); return;
+      moveEditorItem(p.id, 1); moveCard(p.id, 1); updateStats(); scheduleSave(); return;
     }
     if (act === "dup") {
       var copy = JSON.parse(JSON.stringify(p));
@@ -2193,13 +2301,13 @@ body.preview .stage{background:var(--bg)}
       copy.isNew = true;
       state.products.unshift(copy);
       ui.open[copy.id] = true;
-      renderEditor(); renderCatalog(); scheduleSave(); return;
+      addEditorItem(copy, true); prependCard(copy); updateStats(); scheduleSave(); return;
     }
     if (act === "del") {
       if ((p.close || p.full) && !confirm("Delete this product?")) return;
       state.products.splice(idx, 1);
       delete ui.open[p.id];
-      renderEditor(); renderCatalog(); scheduleSave(); return;
+      removeEditorItem(p.id); removeCard(p.id); updateStats(); scheduleSave(); return;
     }
   });
 
@@ -2253,7 +2361,7 @@ body.preview .stage{background:var(--bg)}
     p.sizes = "";
     state.products.unshift(p);
     ui.open[p.id] = true;
-    renderEditor(); renderCatalog(); scheduleSave();
+    addEditorItem(p, true); prependCard(p); updateStats(); scheduleSave();
     var item = document.querySelector('.pitem[data-id="' + p.id + '"]');
     if (item && item.scrollIntoView) item.scrollIntoView({ block: "nearest", behavior: "smooth" });
     var nameInput = item && item.querySelector('[data-field="name"]');
@@ -2521,8 +2629,7 @@ body.preview .stage{background:var(--bg)}
             p[pending.slot] = dataURL;
           }
         }
-        renderEditor();
-        if (p) refreshCardById(p.id); else renderCatalog();
+        if (p) { patchProductItem(p); refreshCardById(p.id); } else renderCatalog();
       }
       scheduleSave();
     }).catch(function () {
