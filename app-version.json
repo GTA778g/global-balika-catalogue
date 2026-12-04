@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3",
+  "versionCode": 5,
+  "versionName": "1.4",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "68f839c532170f9b02d5563f704146994e8311ab17ebdee8c7259575d86de9b0",
-  "changelog": "feat: photo-only hybrid bundles, colour selection fix and premium animations (v1.3)"
+  "sha256": "3b853efbe911a2eca040eed3c4051d5158ce1a57d353533fe2ee9235db95d175",
+  "changelog": "feat(android): all-at-once bundle sharing, photo zoom, per-colour cart qty, website photo order"
 }
