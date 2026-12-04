@@ -134,8 +134,6 @@ fun GlobalBalikaApp(viewModel: CatalogViewModel = viewModel()) {
           onSharePhotoBatch = {
             viewModel.shareCurrentCartPhotoBatch(context)
           },
-          onNextBatch = viewModel::nextCartShareBatch,
-          onPrevBatch = viewModel::previousCartShareBatch,
         )
       }
     }

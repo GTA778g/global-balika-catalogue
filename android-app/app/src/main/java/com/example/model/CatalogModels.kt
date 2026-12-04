@@ -185,7 +185,9 @@ data class CatalogProduct(
   }
 
   fun galleryPhotos(): List<String> {
-    val base = listOf(full, close) + extra
+    // Website order: first uploaded `close` slot, then `full`, then extras.
+    // Keeping this order also keeps the app cover photo identical to the web catalogue.
+    val base = listOf(close, full) + extra
     val filtered = base.map { it.trim() }.filter { isSafeImageUrl(it) }.distinct()
     if (filtered.isNotEmpty()) return filtered
     return colors.flatMap { it.allPhotos() }.distinct()

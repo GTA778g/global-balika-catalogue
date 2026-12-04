@@ -88,6 +88,27 @@ class CatalogLogicTest {
   }
 
   @Test
+  fun `gallery order matches website close full then extra`() {
+    val product =
+      CatalogProduct(
+        id = "pm-order",
+        close = "https://example.com/close.webp",
+        full = "https://example.com/full.webp",
+        extra = listOf("https://example.com/extra.webp"),
+      )
+
+    assertEquals(
+      listOf(
+        "https://example.com/close.webp",
+        "https://example.com/full.webp",
+        "https://example.com/extra.webp",
+      ),
+      product.galleryPhotos(),
+    )
+    assertEquals("https://example.com/close.webp", product.primaryPhoto())
+  }
+
+  @Test
   fun `multi photo colors return all safe color photos`() {
     val color =
       ProductColor(

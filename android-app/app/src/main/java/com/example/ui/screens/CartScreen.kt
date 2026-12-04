@@ -78,8 +78,6 @@ fun CartScreen(
   onClearCart: () -> Unit,
   onSelectSalesman: (TeamMember) -> Unit,
   onSharePhotoBatch: () -> Unit,
-  onNextBatch: () -> Unit,
-  onPrevBatch: () -> Unit,
 ) {
   val palette = LocalBrandPalette.current
 
@@ -336,75 +334,25 @@ fun CartScreen(
             )
 
             val totalItems = state.cartItems.size
-            if (totalItems <= 10) {
-              OutlinedButton(
-                onClick = onSharePhotoBatch,
-                enabled = !state.isPreparingShare,
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.62f)),
-                modifier =
-                  Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .testTag("share_cart_photos_button"),
-              ) {
-                if (state.isPreparingShare) {
-                  CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                  Spacer(modifier = Modifier.width(8.dp))
-                  Text(strings.preparingShare)
-                } else {
-                  Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                  Spacer(modifier = Modifier.width(8.dp))
-                  Text(strings.shareAllPhotos(totalItems))
-                }
-              }
-            } else {
-              val batchIdx = state.cartShareBatchIndex
-              val totalBatches = state.totalCartShareBatches
-              val start = batchIdx * 6
-              val end = minOf(start + 6, totalItems)
-              val batchCount = (end - start).coerceAtLeast(1)
-
-              OutlinedButton(
-                onClick = onSharePhotoBatch,
-                enabled = !state.isPreparingShare,
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.62f)),
-                modifier =
-                  Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-                    .testTag("share_cart_photos_button"),
-              ) {
-                if (state.isPreparingShare) {
-                  CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
-                  Spacer(modifier = Modifier.width(8.dp))
-                  Text(strings.preparingShare)
-                } else {
-                  Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                  Spacer(modifier = Modifier.width(8.dp))
-                  Text(strings.shareBatchButton(batchIdx + 1, totalBatches, batchCount))
-                }
-              }
-
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                TextButton(
-                  onClick = onPrevBatch,
-                  enabled = batchIdx > 0 && !state.isPreparingShare,
-                  modifier = Modifier.testTag("prev_batch_button"),
-                ) {
-                  Text(strings.prevBatch)
-                }
-                TextButton(
-                  onClick = onNextBatch,
-                  enabled = batchIdx < totalBatches - 1 && !state.isPreparingShare,
-                  modifier = Modifier.testTag("next_batch_button"),
-                ) {
-                  Text(strings.nextBatch)
-                }
+            OutlinedButton(
+              onClick = onSharePhotoBatch,
+              enabled = !state.isPreparingShare,
+              shape = RoundedCornerShape(14.dp),
+              border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.62f)),
+              modifier =
+                Modifier
+                  .fillMaxWidth()
+                  .height(50.dp)
+                  .testTag("share_cart_photos_button"),
+            ) {
+              if (state.isPreparingShare) {
+                CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(strings.preparingShare)
+              } else {
+                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(strings.shareAllPhotos(totalItems))
               }
             }
           }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +38,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Collections
 import androidx.compose.material.icons.outlined.Share
@@ -49,22 +52,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,13 +69,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.i18n.AppStrings
 import com.example.model.CatalogLayoutConfig
@@ -129,8 +131,12 @@ fun ProductDetailScreen(
   val visibleColors = remember(product.id) { product.visibleColors() }
   var selectedColor by remember(product.id) { mutableStateOf(visibleColors.firstOrNull()) }
   var colorConfirmed by remember(product.id) { mutableStateOf(false) }
-  var sets by remember(product.id) { mutableIntStateOf(1) }
-  var activeColorCarousel by remember(product.id) { mutableStateOf<ProductColor?>(null) }
+  // Website parity: every colour keeps its own set count. Changing colour never carries
+  // the previous colour's quantity into the new colour.
+  var setsByColor by remember(product.id) { mutableStateOf<Map<String, Int>>(emptyMap()) }
+  var zoomPhoto by remember(product.id) { mutableStateOf<String?>(null) }
+  val selectedColorKey = selectedColor?.cleanName() ?: "Standard"
+  val sets = setsByColor[selectedColorKey] ?: 1
 
   val baseGalleryPhotos = remember(product.id) { product.galleryPhotos() }
   val selectedColorPhotos =
@@ -144,8 +150,6 @@ fun ProductDetailScreen(
 
   val pagerState = rememberPagerState(pageCount = { maxOf(1, galleryPhotos.size) })
   val coroutineScope = rememberCoroutineScope()
-  val snackbarHostState = remember { SnackbarHostState() }
-  val context = LocalContext.current
 
   LaunchedEffect(selectedColor?.cleanName(), colorConfirmed) {
     if (!colorConfirmed) return@LaunchedEffect
@@ -159,7 +163,6 @@ fun ProductDetailScreen(
 
   Scaffold(
     contentWindowInsets = WindowInsets(0, 0, 0, 0),
-    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     topBar = {
       TopAppBar(
         title = {
@@ -272,17 +275,6 @@ fun ProductDetailScreen(
               onClick = {
                 val addColor = selectedColor ?: visibleColors.firstOrNull()
                 onAddToCart(product, addColor, sets)
-                coroutineScope.launch {
-                  val colourSuffix = addColor?.cleanName()?.let { " · $it" }.orEmpty()
-                  val res =
-                    snackbarHostState.showSnackbar(
-                      message = "${strings.addedToCart}$colourSuffix (${sets} ${strings.setLabel})",
-                      actionLabel = strings.viewCart,
-                    )
-                  if (res == SnackbarResult.ActionPerformed) {
-                    onOpenCart()
-                  }
-                }
               },
               shape = RoundedCornerShape(14.dp),
               modifier =
@@ -344,7 +336,10 @@ fun ProductDetailScreen(
               contentDescription = "${product.displayName()} ${page + 1}",
               contentScale = ContentScale.Fit,
               alignment = product.focusAlignment(),
-              modifier = Modifier.fillMaxSize(),
+              modifier =
+                Modifier
+                  .fillMaxSize()
+                  .clickable { galleryPhotos.getOrNull(page)?.let { zoomPhoto = it } },
             )
           }
 
@@ -533,7 +528,10 @@ fun ProductDetailScreen(
                     label = "colour_chip_width",
                   )
                 Surface(
-                  onClick = { activeColorCarousel = color },
+                  onClick = {
+                    selectedColor = color
+                    colorConfirmed = true
+                  },
                   shape = RoundedCornerShape(50),
                   color = chipContainer,
                   border = BorderStroke(chipBorderWidth, chipBorder),
@@ -609,7 +607,9 @@ fun ProductDetailScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
               ) {
                 Surface(
-                  onClick = { if (sets > 1) sets-- },
+                  onClick = {
+                    if (sets > 1) setsByColor = setsByColor + (selectedColorKey to sets - 1)
+                  },
                   shape = CircleShape,
                   color = MaterialTheme.colorScheme.surface,
                   border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -635,7 +635,9 @@ fun ProductDetailScreen(
                 )
 
                 Surface(
-                  onClick = { if (sets < 99) sets++ },
+                  onClick = {
+                    if (sets < 99) setsByColor = setsByColor + (selectedColorKey to sets + 1)
+                  },
                   shape = CircleShape,
                   color = MaterialTheme.colorScheme.primary,
                   contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -659,133 +661,113 @@ fun ProductDetailScreen(
     }
   }
 
-  // Colour Photo Carousel Sheet (opens whenever a colour is clicked)
-  activeColorCarousel?.let { tappedColor ->
-    val colorPhotos = remember(product.id, tappedColor.cleanName()) { product.photosForColor(tappedColor) }
-    val colorPagerState = rememberPagerState(pageCount = { maxOf(1, colorPhotos.size) })
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
-      onDismissRequest = { activeColorCarousel = null },
-      sheetState = sheetState,
-      containerColor = MaterialTheme.colorScheme.surface,
+  zoomPhoto?.let { url ->
+    ZoomablePhotoDialog(
+      photoUrl = url,
+      title = product.displayName(),
+      onDismiss = { zoomPhoto = null },
+    )
+  }
+}
+
+@Composable
+private fun ZoomablePhotoDialog(
+  photoUrl: String,
+  title: String,
+  onDismiss: () -> Unit,
+) {
+  var scale by remember(photoUrl) { mutableStateOf(1f) }
+  var offset by remember(photoUrl) { mutableStateOf(Offset.Zero) }
+
+  Dialog(
+    onDismissRequest = onDismiss,
+    properties =
+      DialogProperties(
+        usePlatformDefaultWidth = false,
+        decorFitsSystemWindows = false,
+      ),
+  ) {
+    Box(
+      modifier =
+        Modifier
+          .fillMaxSize()
+          .background(Color(0xFF0C0908))
+          .pointerInput(photoUrl) {
+            detectTapGestures(
+              onDoubleTap = {
+                if (scale > 1.01f) {
+                  scale = 1f
+                  offset = Offset.Zero
+                } else {
+                  scale = 2.5f
+                }
+              },
+            )
+          },
     ) {
-      Column(
+      CatalogImage(
+        url = photoUrl,
+        contentDescription = title,
+        contentScale = ContentScale.Fit,
         modifier =
           Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .navigationBarsPadding()
-            .padding(bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .fillMaxSize()
+            .graphicsLayer {
+              scaleX = scale
+              scaleY = scale
+              translationX = offset.x
+              translationY = offset.y
+            }
+            .pointerInput(photoUrl) {
+              detectTransformGestures { _, pan, zoom, _ ->
+                val nextScale = (scale * zoom).coerceIn(1f, 5f)
+                if (nextScale <= 1.001f) {
+                  scale = 1f
+                  offset = Offset.Zero
+                } else {
+                  val maxX = size.width * (nextScale - 1f) / 2f
+                  val maxY = size.height * (nextScale - 1f) / 2f
+                  scale = nextScale
+                  offset =
+                    Offset(
+                      x = (offset.x + pan.x).coerceIn(-maxX, maxX),
+                      y = (offset.y + pan.y).coerceIn(-maxY, maxY),
+                    )
+                }
+              }
+            },
+      )
+
+      IconButton(
+        onClick = onDismiss,
+        modifier =
+          Modifier
+            .align(Alignment.TopEnd)
+            .padding(16.dp)
+            .background(Color.Black.copy(alpha = 0.46f), CircleShape),
       ) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-          Box(
-            modifier =
-              Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .background(colorSwatchForName(tappedColor.cleanName()))
-                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
-          )
-          Text(
-            text = strings.colourPhotosTitle(tappedColor.cleanName()),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-          )
-        }
+        Icon(
+          imageVector = Icons.Filled.Close,
+          contentDescription = "Close",
+          tint = Color.White,
+        )
+      }
 
-        Box(
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .aspectRatio(0.82f)
-              .clip(RoundedCornerShape(18.dp))
-              .background(MaterialTheme.colorScheme.surfaceContainerLow),
-        ) {
-          HorizontalPager(
-            state = colorPagerState,
-            modifier = Modifier.fillMaxSize(),
-          ) { page ->
-            CatalogImage(
-              url = colorPhotos.getOrNull(page),
-              contentDescription = "${product.displayName()} ${tappedColor.cleanName()}",
-              contentScale = ContentScale.Fit,
-              alignment = product.focusAlignment(),
-              modifier = Modifier.fillMaxSize(),
-            )
-          }
-
-          if (colorPhotos.size > 1) {
-            Surface(
-              color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-              shape = RoundedCornerShape(50),
-              modifier =
-                Modifier
-                  .align(Alignment.BottomEnd)
-                  .padding(12.dp),
-            ) {
-              Text(
-                text = "${colorPagerState.currentPage + 1} / ${colorPhotos.size}",
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-              )
-            }
-          }
-        }
-
-        if (colorPhotos.size > 1) {
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            repeat(colorPhotos.size) { dotIdx ->
-              val active = colorPagerState.currentPage == dotIdx
-              val dotSize by
-                animateDpAsState(
-                  targetValue = if (active) 8.dp else 6.dp,
-                  animationSpec = tween(180),
-                  label = "colour_dot_size",
-                )
-              val dotColor by
-                animateColorAsState(
-                  targetValue =
-                    if (active) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.outlineVariant,
-                  animationSpec = tween(180),
-                  label = "colour_dot_colour",
-                )
-              Box(
-                modifier =
-                  Modifier
-                    .padding(horizontal = 3.dp)
-                    .size(dotSize)
-                    .clip(CircleShape)
-                    .background(dotColor),
-              )
-            }
-          }
-        }
-
-        Button(
-          onClick = {
-            selectedColor = tappedColor
-            colorConfirmed = true
-            activeColorCarousel = null
-          },
-          shape = RoundedCornerShape(14.dp),
-          modifier =
-            Modifier
-              .fillMaxWidth()
-              .height(48.dp)
-              .testTag("select_color_from_sheet_button"),
-        ) {
-          Text(strings.useThisColour)
-        }
+      Surface(
+        color = Color.Black.copy(alpha = 0.5f),
+        shape = RoundedCornerShape(50),
+        modifier =
+          Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = 28.dp),
+      ) {
+        Text(
+          text = "Pinch to zoom · double tap",
+          style = MaterialTheme.typography.labelMedium,
+          color = Color.White,
+          modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+        )
       }
     }
   }

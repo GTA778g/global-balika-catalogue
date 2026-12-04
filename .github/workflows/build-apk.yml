@@ -56,6 +56,10 @@ jobs:
         working-directory: android-app
         run: gradle :app:assembleDebug --no-daemon
 
+      - name: Run catalogue logic tests
+        working-directory: android-app
+        run: gradle :app:testDebugUnitTest --tests "com.example.CatalogLogicTest" --no-daemon
+
       - name: Copy APK and compute metadata
         id: meta
         run: |

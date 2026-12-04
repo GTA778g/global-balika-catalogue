@@ -1,5 +1,6 @@
 package com.example.share
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -275,6 +276,7 @@ object ShareCardGenerator {
       Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newRawUri("image", uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
       }
     val chooser =
@@ -294,10 +296,13 @@ object ShareCardGenerator {
     if (uris.size == 1) {
       return shareSingleImageUri(context, uris.first(), title)
     }
+    val clip = ClipData.newRawUri("images", uris.first())
+    uris.drop(1).forEach { uri -> clip.addItem(ClipData.Item(uri)) }
     val intent =
       Intent(Intent.ACTION_SEND_MULTIPLE).apply {
         type = "image/png"
         putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        clipData = clip
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
       }
     val chooser =

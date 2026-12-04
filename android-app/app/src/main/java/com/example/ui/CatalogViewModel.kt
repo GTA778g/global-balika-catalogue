@@ -510,16 +510,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     if (items.isEmpty() || preparingShareFlow.value) return
 
     val useBundles = items.size > 10
-    val bundleIndex = cartShareBatchIndexFlow.value
     val bundleTotal = if (useBundles) (items.size + 5) / 6 else 1
-    val batchItems: List<CartItem> =
-      if (!useBundles) {
-        items
-      } else {
-        val start = bundleIndex * 6
-        val end = minOf(start + 6, items.size)
-        if (start < end) items.subList(start, end) else items.take(6)
-      }
 
     viewModelScope.launch {
       preparingShareFlow.value = true
@@ -528,16 +519,24 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
       val uris = mutableListOf<Uri>()
 
       if (useBundles) {
-        ShareCardGenerator.generateCartBundleUri(
-          context = context,
-          meta = meta,
-          palette = palette,
-          items = batchItems,
-          bundleIndex = bundleIndex,
-          bundleTotal = bundleTotal,
-        )?.let { uris.add(it) }
+        // Website parity: prepare every 6-photo bundle, then hand all bundle images
+        // to one ACTION_SEND_MULTIPLE intent so the user does not return to the app
+        // between bundles.
+        for (bundleIndex in 0 until bundleTotal) {
+          val start = bundleIndex * 6
+          val end = minOf(start + 6, items.size)
+          if (start >= end) continue
+          ShareCardGenerator.generateCartBundleUri(
+            context = context,
+            meta = meta,
+            palette = palette,
+            items = items.subList(start, end),
+            bundleIndex = bundleIndex,
+            bundleTotal = bundleTotal,
+          )?.let { uris.add(it) }
+        }
       } else {
-        batchItems.forEachIndexed { idx, item ->
+        items.forEachIndexed { idx, item ->
           val uri =
             ShareCardGenerator.generateCartItemCardUri(
               context = context,
