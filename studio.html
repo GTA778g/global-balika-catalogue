@@ -89,6 +89,10 @@ body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-
 .cat-logo::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:radial-gradient(closest-side,var(--gold),transparent);background-size:300% 300%;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gbTextFlow 14s linear infinite}
 .cat-logo img{display:block;width:auto;height:auto;max-height:clamp(56px,6vw,78px);max-width:clamp(130px,26vw,230px);object-fit:contain;background:#fffdf9}
 .cat-logo .mono{font-family:var(--serif);color:#efdbb3;font-size:calc(clamp(20px,2.4vw,28px) * var(--ts,1));font-weight:600;letter-spacing:.04em}
+.app-dl{position:relative;z-index:2;display:inline-flex;align-items:center;gap:.5rem;margin:.7rem auto 0;padding:.42rem .8rem;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--accent);font-family:var(--sans);font-size:calc(.68rem * var(--ts,1));letter-spacing:.06em;text-decoration:none;box-shadow:0 10px 26px -18px rgba(30,10,16,.7)}
+.app-dl img{width:22px;height:22px;border-radius:6px;background:#fffdf9;object-fit:contain}
+.app-dl b{font-weight:500;font-size:calc(.62rem * var(--ts,1));color:var(--muted)}
+.app-dl:hover{border-color:var(--accent)}
 .cat-head h1{font-family:var(--serif);font-size:calc(clamp(2.1rem,5vw,3.5rem) * var(--ts,1));font-weight:600;line-height:1;letter-spacing:-.01em;margin:0;background:linear-gradient(100deg,var(--accent) 0%,var(--gold) 48%,var(--accent-2) 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gbTextFlow 12s ease-in-out infinite alternate}
 .cat-tag{margin:.62rem 0 0;font-size:calc(.68rem * var(--ts,1));letter-spacing:.3em;text-transform:uppercase;color:var(--muted);background:linear-gradient(100deg,var(--muted),var(--gold),var(--muted));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gbTextFlow 8s linear infinite}
 
@@ -1797,7 +1801,8 @@ body.preview .stage{background:var(--bg)}
     document.getElementById("catHead").innerHTML =
       '<div class="cat-logo">' + logoBoxHTML(meta) + "</div>" +
       "<h1>" + esc(meta.brand) + "</h1>" +
-      (meta.tagline ? '<p class="cat-tag">' + esc(meta.tagline) + "</p>" : "");
+      (meta.tagline ? '<p class="cat-tag">' + esc(meta.tagline) + "</p>" : "") +
+      '<a class="app-dl" href="https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk" data-app-download><img src="logo.svg" alt=""><span>Download app</span><b data-app-version>v1.4</b></a>';
     var grid = document.getElementById("grid");
     window.__GB_PRODUCTS__ = state.products;
     window.__GB_RENDERED__ = 0;
@@ -4126,6 +4131,27 @@ body.preview .stage{background:var(--bg)}
     return data;
   }
 
+  function bootAppLink() {
+    var FALLBACK_APK = "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk";
+    var versionEls = document.querySelectorAll("[data-app-version]");
+    var downloadEls = document.querySelectorAll("[data-app-download]");
+    function apply(info) {
+      var raw = info && info.versionName ? String(info.versionName).trim() : "";
+      var label = raw ? "v" + raw.replace(/^v/i, "") : "Latest";
+      var url = info && info.apkUrl ? info.apkUrl : FALLBACK_APK;
+      for (var i = 0; i < versionEls.length; i++) versionEls[i].textContent = label;
+      for (var j = 0; j < downloadEls.length; j++) {
+        downloadEls[j].href = url;
+        downloadEls[j].title = "Download Global Balika app " + label;
+      }
+    }
+    apply(null);
+    fetch("app-version.json?ts=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (info) { if (info) apply(info); })
+      .catch(function () {});
+  }
+
   function buildCatalogHTML(useAssets) {
     ASSET_MODE = !!useAssets;
     var liveGrid = document.getElementById("grid");
@@ -4228,7 +4254,8 @@ body.preview .stage{background:var(--bg)}
       "(" + bootGallery.toString() + ")();" +
       "(" + bootCart.toString() + ")();" +
       "(" + bootFilters.toString() + ")();" +
-      "(" + bootTilt.toString() + ")();";
+      "(" + bootTilt.toString() + ")();" +
+      "(" + bootAppLink.toString() + ")();";
 
     var html = '<!DOCTYPE html>\n<html lang="' + (meta.lang === "hindi" ? "hi" : "en") + '" data-theme="' + esc(meta.theme) + '" data-lang="' + esc(meta.lang || "hinglish") + '">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
