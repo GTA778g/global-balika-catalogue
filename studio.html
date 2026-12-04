@@ -481,6 +481,15 @@ body.anime-live #grid .card{animation:none!important}
 .sect h2{margin:0 0 12px;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ed-muted);font-weight:500}
 .sect-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .sect-head h2{margin:0}
+.sect-toggle{display:flex;align-items:center;gap:8px;width:100%;padding:4px 6px;margin:-4px -6px;border:0;border-radius:8px;background:transparent;color:var(--ed-muted);font-family:var(--sans);text-align:left;cursor:pointer;transition:background .18s}
+.sect-toggle:hover{background:#fbf5ec}
+.sect-toggle .sect-title{margin:0;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ed-muted);font-weight:500}
+.sect-toggle .count{margin-left:auto;flex:none}
+.sect-toggle .chev{width:13px;height:13px;flex:none;transition:transform .22s}
+.sect-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.prod-tools{position:sticky;top:0;z-index:8;background:var(--ed-panel);padding:0 0 10px;box-shadow:0 12px 18px -20px rgba(74,18,32,.45)}
+.prod-tools .add{margin-top:0}
+.upcoming-panel[hidden]{display:none!important}
 .count{font-size:.64rem;letter-spacing:.1em;color:var(--ed-muted);border:1px solid var(--ed-line);border-radius:999px;padding:.1rem .5rem}
 .hint{margin:.5rem 0 0;font-size:.7rem;line-height:1.5;color:var(--ed-muted);font-weight:300}
 .f{display:block;margin-top:10px}
@@ -568,6 +577,9 @@ body.anime-live #grid .card{animation:none!important}
 .cb-head button{margin-left:auto;border:1px dashed #d3c0aa;border-radius:999px;background:transparent;color:var(--ed-accent);font-family:var(--sans);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.28rem .55rem;cursor:pointer}
 .cb-head button:hover{background:#fbf1e0;border-color:var(--ed-gold)}
 .crow{display:grid;grid-template-columns:1fr auto;gap:7px;margin-bottom:9px;align-items:start}
+.cpickrow{display:flex;gap:6px;min-width:0}
+.cpickrow .cname{flex:1;min-width:0}
+.cpickrow .addmini{flex:0 0 auto;padding:.45rem .55rem;font-size:.62rem}
 .cname{min-width:0;padding:.5rem .55rem;border:1px solid var(--ed-line);border-radius:8px;background:#fffdf9;color:var(--ed-ink);font-family:var(--sans);font-size:.76rem;outline:none}
 .cname:focus{border-color:var(--ed-gold);box-shadow:0 0 0 3px rgba(201,164,94,.13)}
 .cname::placeholder{color:#b8a89f}
@@ -753,17 +765,24 @@ body.preview .stage{background:var(--bg)}
             <h2>Products</h2>
             <span class="count" id="pCount">1</span>
           </div>
+          <div class="prod-tools">
+            <button class="add" id="addProduct" type="button">+ Add product</button>
+          </div>
           <div id="productList"></div>
-          <button class="add" id="addProduct" type="button">+ Add product</button>
         </section>
 
         <section class="sect">
           <div class="sect-head">
-            <h2>Upcoming / Coming Soon</h2>
-            <span class="count" id="uCount">0</span>
+            <button class="sect-toggle" id="upcomingToggle" type="button" aria-expanded="false" aria-controls="upcomingPanel">
+              <span class="sect-title" role="heading" aria-level="2">Upcoming / Coming Soon</span>
+              <span class="count" id="uCount">0</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
           </div>
-          <div id="upcomingList"></div>
-          <button class="add" id="addUpcoming" type="button">+ Add upcoming product</button>
+          <div class="upcoming-panel" id="upcomingPanel" role="region" aria-label="Upcoming products" hidden>
+            <div id="upcomingList"></div>
+            <button class="add" id="addUpcoming" type="button">+ Add upcoming product</button>
+          </div>
         </section>
 
         <section class="sect">
@@ -1024,6 +1043,7 @@ body.preview .stage{background:var(--bg)}
   var LANGS = ["hinglish", "hindi", "english"];
   var DEFAULT_FABRICS = ["Cotton", "Cotton dobby", "Cotton flex", "Pure Muslin", "Crepe", "Georgette", "Shimmer", "Tissue Shimmer", "Crush tissue", "Chinnon", "Russian Silk", "Russian jacquard", "Mul Chanderi", "Gajji Silk", "Moss Chiffon", "Giraffe Silk", "Saitn crape", "Muslin Shimmer"];
   var DEFAULT_SIZES = ["38 - 44", "40 - 46", "46 - 52"];
+  var DEFAULT_COLORS = ["Black", "White", "Off White", "Cream", "Ivory", "Beige", "Gold", "Silver", "Grey", "Charcoal", "Brown", "Coffee", "Tan", "Maroon", "Wine", "Red", "Coral", "Peach", "Pink", "Rani Pink", "Magenta", "Orange", "Mustard", "Yellow", "Olive", "Green", "Emerald", "Teal", "Turquoise", "Blue", "Navy", "Sky Blue", "Purple", "Lavender", "Sage"];
   var I18N = {
     hinglish: {
       enquire: "Enquire", add: "Add", closeUp: "Close-up", fullLook: "Full look", photo: "Photo",
@@ -1090,7 +1110,7 @@ body.preview .stage{background:var(--bg)}
   var CART_ICON = '<svg viewBox="0 0 24 24"><path d="M2.5 3.5h2.2l2.3 11.1a1.6 1.6 0 0 0 1.6 1.3h9.1a1.6 1.6 0 0 0 1.6-1.2L21 7H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>';
 
   var state = null;
-  var ui = { open: {}, pending: null, saveTimer: 0, lbIndex: 0 };
+  var ui = { open: {}, pending: null, saveTimer: 0, lbIndex: 0, upcomingOpen: false };
   var saveChain = Promise.resolve();
 
   /* ---------------- helpers ---------------- */
@@ -1244,7 +1264,8 @@ body.preview .stage{background:var(--bg)}
         logo: DEFAULT_LOGO, theme: "ivory", font: "classic", scale: 100, logoOn: true, logoSize: "md", lang: "hinglish",
         team: DEFAULT_TEAM.map(function (m) { return { name: m.name, number: m.number }; }),
         customFabrics: [],
-        customSizes: []
+        customSizes: [],
+        customColors: []
       },
       products: [newProduct()],
       upcoming: []
@@ -1445,6 +1466,7 @@ body.preview .stage{background:var(--bg)}
     });
     meta.customFabrics = Array.isArray(meta.customFabrics) ? meta.customFabrics.slice(0, 60).map(function (s) { return String(s || "").trim().slice(0, 40); }).filter(Boolean) : [];
     meta.customSizes = Array.isArray(meta.customSizes) ? meta.customSizes.slice(0, 60).map(function (s) { return String(s || "").trim().slice(0, 30); }).filter(Boolean) : [];
+    meta.customColors = Array.isArray(meta.customColors) ? meta.customColors.slice(0, 80).map(function (s) { return String(s || "").trim().slice(0, 24); }).filter(Boolean) : [];
     var products = Array.isArray(data.products) ? data.products.map(function (p) {
       var n = newProduct();
       if (!p || typeof p !== "object") return n;
@@ -1826,8 +1848,16 @@ body.preview .stage{background:var(--bg)}
         '<button type="button" class="eshot-x" data-act="cclear" data-index="' + i + '" data-photo="' + j + '" aria-label="Remove this photo">×</button>' +
       "</div>";
     }).join("");
+    var colorOptions = allColorOptions(name).map(function (option) {
+      return '<option value="' + attr(option) + '"' + (option === name ? " selected" : "") + ">" + esc(option) + "</option>";
+    }).join("");
     return '<div class="crow" data-i="' + i + '">' +
-      '<input class="cname" data-cname="' + i + '" value="' + attr(name) + '" placeholder="Colour name (e.g. Black)" maxlength="24" aria-label="Colour name">' +
+      '<div class="cpickrow">' +
+        '<select class="cname" data-cname="' + i + '" aria-label="Choose colour">' +
+          '<option value="">Select colour…</option>' + colorOptions +
+        "</select>" +
+        '<button type="button" class="addmini" data-act="cadd-opt" data-index="' + i + '" aria-label="Add a new colour to the dropdown">+ New</button>' +
+      "</div>" +
       '<button type="button" class="crow-x" data-act="crm" data-index="' + i + '" aria-label="Remove colour">×</button>' +
       '<div class="cphotos">' + thumbs +
         '<button type="button" class="add-photo" data-act="cpick" data-index="' + i + '" data-photo="' + list.length + '">+ Photo</button>' +
@@ -1843,6 +1873,12 @@ body.preview .stage{background:var(--bg)}
   function allSizeOptions(current) {
     var list = DEFAULT_SIZES.slice();
     (state.meta.customSizes || []).forEach(function (s) { if (s && list.indexOf(s) === -1) list.push(s); });
+    if (current && list.indexOf(current) === -1) list.unshift(current);
+    return list;
+  }
+  function allColorOptions(current) {
+    var list = DEFAULT_COLORS.slice();
+    (state.meta.customColors || []).forEach(function (s) { if (s && list.indexOf(s) === -1) list.push(s); });
     if (current && list.indexOf(current) === -1) list.unshift(current);
     return list;
   }
@@ -1883,7 +1919,9 @@ body.preview .stage{background:var(--bg)}
         "</div>" +
         '<div class="colors-box"><div class="cb-head"><span>Colours / variants</span>' +
           ((p.colors || []).length < 8 ? '<button type="button" data-act="cadd">+ Colour</button>' : "") +
-        "</div>" + (p.colors || []).map(colorRowHTML).join("") + "</div>" +
+        "</div>" +
+        '<p class="hint" style="margin:-2px 0 9px">Colour list se naam chunein. Naya colour “+ New” se list me add karein, phir sirf uski photo upload karein.</p>' +
+        (p.colors || []).map(colorRowHTML).join("") + "</div>" +
         field("Product name (optional)", "name", p.name, "e.g. Russian Silk Kurti") +
         field("Price", "price", p.price, "₹1,895") +
         '<div class="row2">' + pickField("Fabric", "fabric", p.fabric, allFabricOptions(p.fabric), "add-fabric-opt", "Fabric") + pickField("Sizes", "sizes", p.sizes, allSizeOptions(p.sizes), "add-size-opt", "Size") + "</div>" +
@@ -1919,6 +1957,11 @@ body.preview .stage{background:var(--bg)}
     box.innerHTML = (state.upcoming || []).map(upcomingItemHTML).join("");
     var c = document.getElementById("uCount");
     if (c) c.textContent = String((state.upcoming || []).length);
+    var panel = document.getElementById("upcomingPanel");
+    var toggle = document.getElementById("upcomingToggle");
+    var open = !!ui.upcomingOpen;
+    if (panel) panel.hidden = !open;
+    if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
   function upcomingCardHTML(u) {
     var photos = (u.photos || []).filter(Boolean);
@@ -2094,6 +2137,21 @@ body.preview .stage{background:var(--bg)}
       return;
     }
     var cIdx = parseInt(actEl.getAttribute("data-index"), 10);
+    if (act === "cadd-opt") {
+      var entered = window.prompt("Naya colour naam likhein:");
+      if (!entered) return;
+      var newColor = String(entered).replace(/\s+/g, " ").trim().slice(0, 24);
+      if (!newColor) return;
+      var customColors = state.meta.customColors = state.meta.customColors || [];
+      if (DEFAULT_COLORS.indexOf(newColor) === -1 && customColors.indexOf(newColor) === -1) customColors.push(newColor);
+      var duplicate = (p.colors || []).some(function (c, idx) {
+        return idx !== cIdx && String((c && c.name) || "").toLowerCase() === newColor.toLowerCase();
+      });
+      if (duplicate) { toast("Ye colour is product me already hai"); renderEditor(); return; }
+      if (p.colors && cIdx >= 0 && p.colors[cIdx]) p.colors[cIdx].name = newColor;
+      renderEditor(); refreshCardById(p.id); scheduleSave();
+      return;
+    }
     if (act === "cadd") {
       if (!Array.isArray(p.colors)) p.colors = [];
       if (p.colors.length >= 8) { toast("Maximum 8 colours"); return; }
@@ -2146,17 +2204,6 @@ body.preview .stage{background:var(--bg)}
   });
 
   document.getElementById("productList").addEventListener("input", function (e) {
-    var ci = e.target.closest("[data-cname]");
-    if (ci) {
-      var cp = findProduct(e.target);
-      var cidx = parseInt(ci.getAttribute("data-cname"), 10);
-      if (cp && cp.colors && cp.colors[cidx]) {
-        cp.colors[cidx].name = ci.value;
-        refreshCardById(cp.id);
-        scheduleSave();
-      }
-      return;
-    }
     var input = e.target.closest("[data-field]");
     if (!input) return;
     var p = findProduct(e.target);
@@ -2168,6 +2215,26 @@ body.preview .stage{background:var(--bg)}
     scheduleSave();
   });
   document.getElementById("productList").addEventListener("change", function (e) {
+    var colorSelect = e.target.closest("[data-cname]");
+    if (colorSelect) {
+      var cp = findProduct(e.target);
+      var cidx = parseInt(colorSelect.getAttribute("data-cname"), 10);
+      if (cp && cp.colors && cp.colors[cidx]) {
+        var nextColor = String(colorSelect.value || "").trim();
+        var duplicate = (cp.colors || []).some(function (c, idx) {
+          return idx !== cidx && String((c && c.name) || "").toLowerCase() === nextColor.toLowerCase();
+        });
+        if (nextColor && duplicate) {
+          toast("Ye colour is product me already added hai");
+          colorSelect.value = cp.colors[cidx].name || "";
+          return;
+        }
+        cp.colors[cidx].name = nextColor;
+        refreshCardById(cp.id);
+        scheduleSave();
+      }
+      return;
+    }
     var input = e.target.closest("[data-field]");
     if (!input) return;
     var p = findProduct(e.target);
@@ -2195,9 +2262,14 @@ body.preview .stage{background:var(--bg)}
 
 
   /* ---------------- upcoming products ---------------- */
+  document.getElementById("upcomingToggle").addEventListener("click", function () {
+    ui.upcomingOpen = !ui.upcomingOpen;
+    renderUpcomingEditor();
+  });
   document.getElementById("addUpcoming").addEventListener("click", function () {
     if (!Array.isArray(state.upcoming)) state.upcoming = [];
     if (state.upcoming.length >= 12) { toast("Maximum 12 upcoming products"); return; }
+    ui.upcomingOpen = true;
     state.upcoming.unshift({ id: uid(), name: "", photos: [] });
     renderUpcomingEditor(); renderCatalog(); scheduleSave();
     var first = document.querySelector("#upcomingList .upitem input");
@@ -3934,7 +4006,8 @@ body.preview .stage{background:var(--bg)}
         logo: typeof meta.logo === "string" ? meta.logo : "",
         team: teamList(meta).map(function (m) { return { name: m.name || "", number: m.number || "" }; }),
         customFabrics: (meta.customFabrics || []).slice(),
-        customSizes: (meta.customSizes || []).slice()
+        customSizes: (meta.customSizes || []).slice(),
+        customColors: (meta.customColors || []).slice()
       },
       products: (state.products || []).map(publicProductForExport),
       upcoming: (state.upcoming || []).map(publicUpcomingForExport)
