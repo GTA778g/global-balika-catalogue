@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-05T08:24:09.662Z",
+  "generatedAt": "2026-12-05T13:18:25.879Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -2368,14 +2368,14 @@
   "upcoming": [
     {
       "id": "up17960315678251",
-      "name": "Comming soon..",
+      "name": "Coming soon..",
       "photos": [
         "https://gb-photos.global-balika.workers.dev/pmx0aborx4yz9/up-0.webp"
       ]
     },
     {
       "id": "up17960315678252",
-      "name": "Comming soon..",
+      "name": "Coming soon..",
       "photos": [
         "https://gb-photos.global-balika.workers.dev/pmwynsj9j7ane/up-0.webp"
       ]
