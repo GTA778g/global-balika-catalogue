@@ -1,12 +1,15 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -84,6 +87,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +95,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
@@ -116,6 +123,7 @@ import com.example.ui.UpdatePromptState
 import com.example.ui.components.BrandLogo
 import com.example.ui.components.CatalogImage
 import com.example.ui.theme.LocalBrandPalette
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -725,8 +733,9 @@ fun HomeScreen(
                       itemsIndexed(
                         items = state.filteredProducts,
                         key = { idx, product -> "${product.id}_$idx" },
-                      ) { _, product ->
+                      ) { index, product ->
                         ProductGridCard(
+                          index = index,
                           product = product,
                           layout = layout,
                           newBadgeText = strings.newBadge,
@@ -893,6 +902,7 @@ private fun UpdateAvailableBanner(
 
 @Composable
 private fun ProductGridCard(
+  index: Int,
   product: CatalogProduct,
   layout: CatalogLayoutConfig,
   newBadgeText: String,
@@ -906,11 +916,54 @@ private fun ProductGridCard(
   val contentPadV = if (isCompact) 7.dp else 10.dp
   val interactionSource = remember { MutableInteractionSource() }
   val isPressed by interactionSource.collectIsPressedAsState()
+
+  // Staggered entrance so the grid feels alive without delaying the first paint.
+  var entered by remember(product.id) { mutableStateOf(false) }
+  LaunchedEffect(product.id) {
+    val stagger = (index % 6) * 35L
+    if (stagger > 0L) delay(stagger)
+    entered = true
+  }
+  val entryProgress by
+    animateFloatAsState(
+      targetValue = if (entered) 1f else 0f,
+      animationSpec = tween(durationMillis = 460, easing = FastOutSlowInEasing),
+      label = "product_card_entrance",
+    )
   val cardScale by
     animateFloatAsState(
-      targetValue = if (isPressed) 0.975f else 1f,
-      animationSpec = tween(120),
+      targetValue = if (isPressed) 0.965f else 1f,
+      animationSpec =
+        spring(
+          dampingRatio = Spring.DampingRatioMediumBouncy,
+          stiffness = Spring.StiffnessMediumLow,
+        ),
       label = "product_card_press",
+    )
+  val borderPulse by
+    animateFloatAsState(
+      targetValue = if (isPressed) 0.95f else 0.42f,
+      animationSpec = tween(150),
+      label = "product_card_border",
+    )
+
+  // A slow gold sheen crosses the photo like fabric catching the light.
+  val shineTransition = rememberInfiniteTransition(label = "product_card_shine")
+  val shine by
+    shineTransition.animateFloat(
+      initialValue = -0.35f,
+      targetValue = 1.35f,
+      animationSpec =
+        infiniteRepeatable(
+          animation =
+            tween(
+              durationMillis = 4200,
+              delayMillis = (index % 5) * 240,
+              easing = LinearEasing,
+            ),
+          repeatMode = RepeatMode.Restart,
+        ),
+      label = "product_card_shine_offset",
     )
 
   Card(
@@ -921,13 +974,16 @@ private fun ProductGridCard(
       CardDefaults.cardColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
       ),
-    border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = 0.42f)),
+    border = BorderStroke(1.dp, palette.goldAccent.copy(alpha = borderPulse)),
     modifier =
       Modifier
         .fillMaxWidth()
         .graphicsLayer {
-          scaleX = cardScale
-          scaleY = cardScale
+          alpha = entryProgress
+          translationY = (1f - entryProgress) * 22.dp.toPx()
+          val entranceScale = 0.965f + (0.035f * entryProgress)
+          scaleX = cardScale * entranceScale
+          scaleY = cardScale * entranceScale
         }
         .testTag("product_card_${product.id}"),
   ) {
@@ -938,7 +994,29 @@ private fun ProductGridCard(
             .fillMaxWidth()
             .aspectRatio(imageRatio)
             .clip(RoundedCornerShape(topStart = if (isCompact) 14.dp else 18.dp, topEnd = if (isCompact) 14.dp else 18.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .drawWithCache {
+              val width = size.width
+              val height = size.height
+              val sheen =
+                Brush.linearGradient(
+                  colors =
+                    listOf(
+                      Color.Transparent,
+                      palette.goldAccent.copy(alpha = 0.20f),
+                      Color.White.copy(alpha = 0.18f),
+                      Color.Transparent,
+                    ),
+                  start = Offset(width * (shine - 0.45f), 0f),
+                  end = Offset(width * (shine + 0.18f), height),
+                )
+              onDrawWithContent {
+                drawContent()
+                if (entryProgress > 0.02f) {
+                  drawRect(brush = sheen)
+                }
+              }
+            },
       ) {
         CatalogImage(
           url = product.primaryPhoto(),

@@ -27,6 +27,7 @@ import com.example.model.isSafeImageUrl
 import com.example.ui.theme.BrandPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URLEncoder
@@ -36,6 +37,13 @@ object ShareCardGenerator {
 
   private const val CARD_WIDTH = 1080
   private const val CARD_HEIGHT = 1740
+
+  // Share cards are exported above screen resolution so salesmen can pinch-zoom
+  // WhatsApp photos without the fabric/print turning into mush. Bundle sheets stay
+  // at 1080px per card to keep memory use safe on low-RAM Android phones.
+  private const val SINGLE_CARD_OUTPUT_SCALE = 1.3333334f
+  private const val BUNDLE_CARD_OUTPUT_SCALE = 1f
+  private const val SHARE_JPEG_QUALITY = 96
 
   fun buildWhatsAppOrderText(items: List<CartItem>): String {
     return items.joinToString("\n\n") { item ->
@@ -87,7 +95,7 @@ object ShareCardGenerator {
         context = context,
         meta = meta,
         palette = palette,
-        fileName = "gb_${product.id}_${System.currentTimeMillis()}.png",
+        fileName = "gb_${product.id}_${System.currentTimeMillis()}.jpg",
         photoUrl = photoUrl,
         focus = product.focus,
         title = product.displayName(),
@@ -111,7 +119,7 @@ object ShareCardGenerator {
         context = context,
         meta = meta,
         palette = palette,
-        fileName = "gb_cart_${index}_${item.productId}_${System.currentTimeMillis()}.png",
+        fileName = "gb_cart_${index}_${item.productId}_${System.currentTimeMillis()}.jpg",
         photoUrl = item.photoUrl,
         focus = item.focus,
         title = item.productName,
@@ -124,9 +132,9 @@ object ShareCardGenerator {
     }
 
   /**
-   * Website-parity hybrid bundle: when the cart has more than 10 designs, six 1080×1740
-   * detail cards are packed into one lightweight 2×3 photo sheet. This keeps WhatsApp
-   * photo limits comfortable while every detail still travels on the photo itself.
+   * Website-parity hybrid bundle: when the cart has more than 10 designs, six full-size
+   * 1080×1740 detail cards are packed into one 2×3 photo sheet at native card resolution.
+   * The old half-resolution bundle was the main source of blurry WhatsApp photos.
    */
   suspend fun generateCartBundleUri(
     context: Context,
@@ -139,41 +147,13 @@ object ShareCardGenerator {
     withContext(Dispatchers.IO) {
       if (items.isEmpty()) return@withContext null
 
-      val cardUris =
-        items.mapIndexedNotNull { index, item ->
-          generateCartItemCardUri(
-            context = context,
-            meta = meta,
-            palette = palette,
-            item = item,
-            index = (bundleIndex * 6) + index,
-          )
-        }
-      if (cardUris.isEmpty()) return@withContext null
-
-      val decodeOptions = BitmapFactory.Options().apply { inSampleSize = 2 }
-      val cardBitmaps =
-        cardUris.mapNotNull { uri ->
-          runCatching {
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-              BitmapFactory.decodeStream(stream, null, decodeOptions)
-            }
-          }.getOrNull()
-        }
-      cardUris.forEach { uri ->
-        runCatching { context.contentResolver.delete(uri, null, null) }
-      }
-      if (cardBitmaps.isEmpty()) return@withContext null
-
-      val cardWidth = CARD_WIDTH / 2
-      val cardHeight = CARD_HEIGHT / 2
       val columns = 2
       val gap = 14
       val pad = 22
       val header = 78
-      val rows = (cardBitmaps.size + columns - 1) / columns
-      val bundleWidth = columns * cardWidth + (columns - 1) * gap + pad * 2
-      val bundleHeight = header + rows * cardHeight + (rows - 1) * gap + pad
+      val rows = (items.size + columns - 1) / columns
+      val bundleWidth = columns * CARD_WIDTH + (columns - 1) * gap + pad * 2
+      val bundleHeight = header + rows * CARD_HEIGHT + (rows - 1) * gap + pad
 
       val bundle = Bitmap.createBitmap(bundleWidth, bundleHeight, Bitmap.Config.ARGB_8888)
       try {
@@ -183,14 +163,14 @@ object ShareCardGenerator {
         val outerBorder =
           Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 3f
+            strokeWidth = 6f
             color = palette.cardCanvasAccent
             alpha = 110
           }
         canvas.drawRoundRect(
-          RectF(4f, 4f, bundleWidth - 4f, bundleHeight - 4f),
-          18f,
-          18f,
+          RectF(8f, 8f, bundleWidth - 8f, bundleHeight - 8f),
+          28f,
+          28f,
           outerBorder,
         )
 
@@ -203,48 +183,69 @@ object ShareCardGenerator {
         val headerPaint =
           Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(serifTypeface, Typeface.BOLD)
-            textSize = 32f
+            textSize = 48f
             color = palette.cardCanvasPrimaryText
           }
         canvas.drawText(
-          truncateText("$brand — Photo Bundle", headerPaint, bundleWidth - pad * 2 - 100f),
+          truncateText("$brand — Photo Bundle", headerPaint, bundleWidth - pad * 2 - 180f),
           pad.toFloat(),
-          48f,
+          56f,
           headerPaint,
         )
 
         val pagePaint =
           Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = sansTypeface
-            textSize = 24f
+            textSize = 36f
             textAlign = Paint.Align.RIGHT
             color = palette.cardCanvasMutedText
           }
         canvas.drawText(
           "${bundleIndex + 1} / $bundleTotal",
           (bundleWidth - pad).toFloat(),
-          48f,
+          56f,
           pagePaint,
         )
 
         val cardFramePaint =
           Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 2f
+            strokeWidth = 3f
             color = palette.cardCanvasAccent
             alpha = 90
           }
         val cardBitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
 
-        cardBitmaps.forEachIndexed { index, cardBitmap ->
-          val column = index % columns
-          val row = index / columns
-          val left = (pad + column * (cardWidth + gap)).toFloat()
-          val top = (header + row * (cardHeight + gap)).toFloat()
-          val destination =
-            RectF(left, top, left + cardWidth.toFloat(), top + cardHeight.toFloat())
-          canvas.drawBitmap(cardBitmap, null, destination, cardBitmapPaint)
-          canvas.drawRoundRect(destination, 8f, 8f, cardFramePaint)
+        items.forEachIndexed { index, item ->
+          val cardBitmap =
+            renderCardBitmap(
+              context = context,
+              meta = meta,
+              palette = palette,
+              photoUrl = item.photoUrl,
+              focus = item.focus,
+              title = item.productName,
+              price = item.priceFormatted,
+              fabric = item.fabric,
+              sizes = item.sizes,
+              colorName = item.colorName,
+              sets = item.sets,
+              outputScale = BUNDLE_CARD_OUTPUT_SCALE,
+            )
+          if (cardBitmap != null) {
+            try {
+              val column = index % columns
+              val row = index / columns
+              val left = (pad + column * (CARD_WIDTH + gap)).toFloat()
+              val top = (header + row * (CARD_HEIGHT + gap)).toFloat()
+              val destination =
+                RectF(left, top, left + CARD_WIDTH.toFloat(), top + CARD_HEIGHT.toFloat())
+              canvas.drawBitmap(cardBitmap, null, destination, cardBitmapPaint)
+              canvas.drawRoundRect(destination, 8f, 8f, cardFramePaint)
+            } finally {
+              if (!cardBitmap.isRecycled) cardBitmap.recycle()
+            }
+          }
         }
 
         val outDir = File(context.cacheDir, "shared_cards").apply { mkdirs() }
@@ -255,9 +256,9 @@ object ShareCardGenerator {
           }
         }
         val outFile =
-          File(outDir, "gb_bundle_${bundleIndex + 1}_${System.currentTimeMillis()}.png")
+          File(outDir, "gb_bundle_${bundleIndex + 1}_${System.currentTimeMillis()}.jpg")
         FileOutputStream(outFile).use { fos ->
-          bundle.compress(Bitmap.CompressFormat.PNG, 95, fos)
+          bundle.compress(Bitmap.CompressFormat.JPEG, SHARE_JPEG_QUALITY, fos)
         }
 
         FileProvider.getUriForFile(
@@ -266,7 +267,6 @@ object ShareCardGenerator {
           outFile,
         )
       } finally {
-        cardBitmaps.forEach { bitmap -> if (!bitmap.isRecycled) bitmap.recycle() }
         if (!bundle.isRecycled) bundle.recycle()
       }
     }
@@ -274,7 +274,7 @@ object ShareCardGenerator {
   fun shareSingleImageUri(context: Context, uri: Uri, title: String): Boolean {
     val intent =
       Intent(Intent.ACTION_SEND).apply {
-        type = "image/png"
+        type = "image/jpeg"
         putExtra(Intent.EXTRA_STREAM, uri)
         clipData = ClipData.newRawUri("image", uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -300,7 +300,7 @@ object ShareCardGenerator {
     uris.drop(1).forEach { uri -> clip.addItem(ClipData.Item(uri)) }
     val intent =
       Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-        type = "image/png"
+        type = "image/jpeg"
         putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
         clipData = clip
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -317,11 +317,10 @@ object ShareCardGenerator {
     }
   }
 
-  private suspend fun renderAndSaveCard(
+  private suspend fun renderCardBitmap(
     context: Context,
     meta: CatalogMeta,
     palette: BrandPalette,
-    fileName: String,
     photoUrl: String?,
     focus: String,
     title: String,
@@ -330,12 +329,20 @@ object ShareCardGenerator {
     sizes: String,
     colorName: String,
     sets: Int?,
-  ): Uri? {
+    outputScale: Float = SINGLE_CARD_OUTPUT_SCALE,
+  ): Bitmap? {
     val productBmp = loadSoftwareBitmap(context, photoUrl)
     val logoBmp = loadLogoBitmap(context, meta)
 
-    val bitmap = Bitmap.createBitmap(CARD_WIDTH, CARD_HEIGHT, Bitmap.Config.ARGB_8888)
+    val safeScale = outputScale.coerceIn(1f, 2f)
+    val bitmap =
+      Bitmap.createBitmap(
+        (CARD_WIDTH * safeScale).roundToInt(),
+        (CARD_HEIGHT * safeScale).roundToInt(),
+        Bitmap.Config.ARGB_8888,
+      )
     val canvas = Canvas(bitmap)
+    canvas.scale(safeScale, safeScale)
 
     // 1. Background
     canvas.drawColor(palette.cardCanvasBackground)
@@ -525,21 +532,54 @@ object ShareCardGenerator {
       }
     canvas.drawText(brandText.uppercase(Locale.ROOT), 72f, 1672f, footerPaint)
 
-    // 6. Save PNG to cache/shared_cards/ and prune cards older than 1 hour
-    val outDir = File(context.cacheDir, "shared_cards").apply { mkdirs() }
-    val cutoff = System.currentTimeMillis() - 3_600_000L
-    outDir.listFiles()?.forEach { old ->
-      if (old.lastModified() < cutoff) {
-        old.delete()
-      }
-    }
-    val outFile = File(outDir, fileName)
-    FileOutputStream(outFile).use { fos ->
-      bitmap.compress(Bitmap.CompressFormat.PNG, 95, fos)
-    }
-    bitmap.recycle()
+    return bitmap
+  }
 
-    return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+  private suspend fun renderAndSaveCard(
+    context: Context,
+    meta: CatalogMeta,
+    palette: BrandPalette,
+    fileName: String,
+    photoUrl: String?,
+    focus: String,
+    title: String,
+    price: String,
+    fabric: String,
+    sizes: String,
+    colorName: String,
+    sets: Int?,
+  ): Uri? {
+    val bitmap =
+      renderCardBitmap(
+        context = context,
+        meta = meta,
+        palette = palette,
+        photoUrl = photoUrl,
+        focus = focus,
+        title = title,
+        price = price,
+        fabric = fabric,
+        sizes = sizes,
+        colorName = colorName,
+        sets = sets,
+      ) ?: return null
+
+    return try {
+      val outDir = File(context.cacheDir, "shared_cards").apply { mkdirs() }
+      val cutoff = System.currentTimeMillis() - 3_600_000L
+      outDir.listFiles()?.forEach { old ->
+        if (old.lastModified() < cutoff) {
+          old.delete()
+        }
+      }
+      val outFile = File(outDir, fileName)
+      FileOutputStream(outFile).use { fos ->
+        bitmap.compress(Bitmap.CompressFormat.JPEG, SHARE_JPEG_QUALITY, fos)
+      }
+      FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+    } finally {
+      if (!bitmap.isRecycled) bitmap.recycle()
+    }
   }
 
   private fun truncateText(text: String, paint: Paint, maxWidth: Float): String {

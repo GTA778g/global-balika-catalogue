@@ -1,8 +1,17 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +47,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Collections
@@ -46,6 +56,7 @@ import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -62,6 +73,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,6 +86,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -89,6 +103,7 @@ import com.example.model.ProductColor
 import com.example.model.colorSwatchForName
 import com.example.ui.components.CatalogImage
 import com.example.ui.theme.LocalBrandPalette
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -137,6 +152,58 @@ fun ProductDetailScreen(
   var zoomPhoto by remember(product.id) { mutableStateOf<String?>(null) }
   val selectedColorKey = selectedColor?.cleanName() ?: "Standard"
   val sets = setsByColor[selectedColorKey] ?: 1
+
+  // Add-to-cart confirmation is visual only: no snackbar, no extra copy.
+  var addBurstTick by remember(product.id) { mutableIntStateOf(0) }
+  var showAddedCheck by remember(product.id) { mutableStateOf(false) }
+  val addButtonScale = remember(product.id) { Animatable(1f) }
+  val burstScale = remember(product.id) { Animatable(0.7f) }
+  val burstAlpha = remember(product.id) { Animatable(0f) }
+  val addButtonColor by
+    animateColorAsState(
+      targetValue =
+        if (showAddedCheck) palette.goldAccent else MaterialTheme.colorScheme.primary,
+      animationSpec = tween(260),
+      label = "add_button_color",
+    )
+  val addContentColor by
+    animateColorAsState(
+      targetValue =
+        if (showAddedCheck) Color(0xFF2A1E0B) else MaterialTheme.colorScheme.onPrimary,
+      animationSpec = tween(260),
+      label = "add_button_content_color",
+    )
+  val haptics = LocalHapticFeedback.current
+
+  LaunchedEffect(addBurstTick) {
+    if (addBurstTick == 0) return@LaunchedEffect
+    showAddedCheck = true
+    launch {
+      addButtonScale.snapTo(0.94f)
+      addButtonScale.animateTo(
+        1.055f,
+        spring(
+          dampingRatio = Spring.DampingRatioMediumBouncy,
+          stiffness = Spring.StiffnessMedium,
+        ),
+      )
+      addButtonScale.animateTo(
+        1f,
+        spring(
+          dampingRatio = Spring.DampingRatioNoBouncy,
+          stiffness = Spring.StiffnessMediumLow,
+        ),
+      )
+    }
+    launch {
+      burstScale.snapTo(0.55f)
+      burstAlpha.snapTo(0.62f)
+      burstScale.animateTo(1.9f, tween(430))
+      burstAlpha.animateTo(0f, tween(430))
+    }
+    delay(850)
+    showAddedCheck = false
+  }
 
   val baseGalleryPhotos = remember(product.id) { product.galleryPhotos() }
   val selectedColorPhotos =
@@ -275,25 +342,64 @@ fun ProductDetailScreen(
               onClick = {
                 val addColor = selectedColor ?: visibleColors.firstOrNull()
                 onAddToCart(product, addColor, sets)
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                addBurstTick++
               },
               shape = RoundedCornerShape(14.dp),
+              colors =
+                ButtonDefaults.buttonColors(
+                  containerColor = addButtonColor,
+                  contentColor = addContentColor,
+                ),
               modifier =
                 Modifier
                   .weight(1.1f)
                   .height(50.dp)
+                  .graphicsLayer {
+                    scaleX = addButtonScale.value
+                    scaleY = addButtonScale.value
+                  }
                   .testTag("add_to_cart_button"),
             ) {
-              Icon(
-                imageVector = Icons.Outlined.ShoppingBag,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-              )
-              Spacer(modifier = Modifier.width(6.dp))
-              Text(
-                text = strings.addToCart,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
+              Box(contentAlignment = Alignment.Center) {
+                // Expanding gold ripple behind the icon; the label itself never changes.
+                Box(
+                  modifier =
+                    Modifier
+                      .size(38.dp)
+                      .graphicsLayer {
+                        scaleX = burstScale.value
+                        scaleY = burstScale.value
+                        alpha = burstAlpha.value
+                      }
+                      .background(palette.goldAccent.copy(alpha = 0.32f), CircleShape),
+                )
+                Row(
+                  horizontalArrangement = Arrangement.Center,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  AnimatedContent(
+                    targetState = showAddedCheck,
+                    transitionSpec = {
+                      (fadeIn(tween(120)) + scaleIn(initialScale = 0.55f))
+                        .togetherWith(fadeOut(tween(90)) + scaleOut(targetScale = 0.7f))
+                    },
+                    label = "add_to_cart_icon",
+                  ) { added ->
+                    Icon(
+                      imageVector = if (added) Icons.Filled.Check else Icons.Outlined.ShoppingBag,
+                      contentDescription = null,
+                      modifier = Modifier.size(18.dp),
+                    )
+                  }
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(
+                    text = strings.addToCart,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
+              }
             }
           }
         }
