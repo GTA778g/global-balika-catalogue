@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
+  "versionCode": 7,
+  "versionName": "1.5.1",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "90d4373a365d2113c3697188465687c75ccd6f69fe68cd01e3a2d6ee319e3187",
-  "changelog": "feat(android): card shine animations, add-to-cart burst, high-resolution share photos"
+  "sha256": "7b30c7a9e8f5c179daffbe78a147a4cd32ed64773aecb10162651ce2a60339ca",
+  "changelog": "fix(android): remove product card animations, keep cart and share improvements"
 }
