@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-04T08:03:03.457Z",
+  "generatedAt": "2026-12-05T08:24:09.662Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -36,10 +36,195 @@
       "38 - 46"
     ],
     "customColors": [
-      "Rani"
+      "Rani",
+      "Rust"
     ]
   },
   "products": [
+    {
+      "id": "pmxa588z73ckg",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxa588z73ckg/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxa588z73ckg/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Pink",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa588z73ckg/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa588z73ckg/color-0.webp"
+        }
+      ],
+      "name": "GB-11045 GW",
+      "price": "2795",
+      "fabric": "Pure Muslin",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796458871923,
+      "isNew": true
+    },
+    {
+      "id": "pmxa54ftbv1zc",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxa54ftbv1zc/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxa54ftbv1zc/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Wine",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa54ftbv1zc/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa54ftbv1zc/color-0.webp"
+        }
+      ],
+      "name": "GB-10976 3PF",
+      "price": "2895",
+      "fabric": "Chinnon",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796458694159,
+      "isNew": true
+    },
+    {
+      "id": "pmxa50o77zhr4",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Purple",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/color-0.webp"
+        },
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa50o77zhr4/color-1.webp"
+        }
+      ],
+      "name": "GB-11044 3PF",
+      "price": "3895",
+      "fabric": "Chinnon",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796458518403,
+      "isNew": true
+    },
+    {
+      "id": "pmxa4xv2cb5jp",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Red",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/color-0.webp"
+        },
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa4xv2cb5jp/color-1.webp"
+        }
+      ],
+      "name": "GB-10699 3PF",
+      "price": "2395",
+      "fabric": "Georgette",
+      "sizes": "40 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796458387332,
+      "isNew": true
+    },
+    {
+      "id": "pmxa4udrf51d4",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Rust",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/color-0.webp"
+        },
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa4udrf51d4/color-1.webp"
+        }
+      ],
+      "name": "GB-11043 SH",
+      "price": "2995",
+      "fabric": "Chinnon",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796458224939,
+      "isNew": true
+    },
+    {
+      "id": "pmxa4rrojzhgk",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/1.webp"
+      ],
+      "colors": [
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/color-0.webp"
+        },
+        {
+          "name": "Rust",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxa4rrojzhgk/color-1.webp"
+        }
+      ],
+      "name": "GB-11042 SH",
+      "price": "2995",
+      "fabric": "Chinnon",
+      "sizes": "38 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796458103011,
+      "isNew": true
+    },
     {
       "id": "pmx8kre8xroqd",
       "close": "https://gb-photos.global-balika.workers.dev/pmx8kre8xroqd/close.webp",
