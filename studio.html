@@ -658,6 +658,151 @@ body.preview .stage{background:var(--bg)}
   .topbar::before,.btn--solid,.btn--solid::after,.pitem.open::before{animation:none!important}
   .topbar::after{display:none}
 }
+
+/* ================= AI STUDIO ================= */
+.tbtn--ai{position:relative;overflow:hidden;border-color:rgba(201,164,94,.62);background:linear-gradient(135deg,#fffdf9,#fbf1e0);color:#6d1b29}
+.tbtn--ai::after{content:"";position:absolute;inset:-40% -70%;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-70%) rotate(8deg);animation:aiBtnSheen 5.5s ease-in-out infinite;pointer-events:none}
+.tbtn--ai svg{color:#b6863d}
+.tbtn--ai:hover{background:#fbf1e0;border-color:var(--ed-gold);box-shadow:0 8px 22px -16px rgba(74,18,32,.65)}
+@keyframes aiBtnSheen{0%,62%{transform:translateX(-80%) rotate(8deg)}82%,100%{transform:translateX(80%) rotate(8deg)}}
+.aimodal{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(22,9,13,.68);backdrop-filter:blur(8px)}
+.aimodal.on{display:flex;animation:aiFade .24s ease both}
+@keyframes aiFade{from{opacity:0}to{opacity:1}}
+.aicard{position:relative;box-sizing:border-box;width:min(1000px,100%);height:min(88dvh,860px);display:flex;flex-direction:column;min-height:0;background:#fffaf2;color:#3b2a22;border:1px solid #d8c7b2;border-top:3px solid var(--ed-gold);border-radius:18px;box-shadow:0 36px 100px -38px rgba(0,0,0,.76);overflow:hidden;animation:aiLift .28s cubic-bezier(.22,.9,.3,1.15) both}
+@keyframes aiLift{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.aihead{flex:none;display:flex;align-items:center;gap:12px;padding:15px 18px 13px;border-bottom:1px solid #eadccb;background:linear-gradient(180deg,#fffdf9,#fff8ee)}
+.aihead-left{display:flex;align-items:center;gap:11px;min-width:0}
+.aiorb{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:#fff7e6;background:radial-gradient(circle at 30% 20%,#d8b577,#6d1b29 62%,#3b0d17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.34),0 10px 24px -14px rgba(74,18,32,.85);position:relative;overflow:hidden}
+.aiorb::after{content:"";position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.58),transparent 32%);animation:aiOrbSpin 6s linear infinite}
+.aiorb svg{position:relative;z-index:1;width:21px;height:21px}
+.aiorb.small{width:44px;height:44px;border-radius:14px}
+@keyframes aiOrbSpin{to{transform:rotate(360deg)}}
+.aihead h3{margin:0;font-family:var(--serif);font-size:1.36rem;line-height:1.1;color:#5f1525;letter-spacing:.01em}
+.aihead p{margin:3px 0 0;font-size:.69rem;line-height:1.4;color:#8b7768}
+.aihead-actions{margin-left:auto;display:flex;align-items:center;gap:7px;flex:none}
+.aigear{border:1px solid #e2d2be;background:#fffdf9;color:#7a5e48;border-radius:999px;padding:.4rem .66rem;font-family:var(--sans);font-size:.58rem;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
+.aigear:hover{border-color:var(--ed-gold);background:#fbf1e0;color:#5f1525}
+.aigear svg{width:12px;height:12px}
+.aitabs{flex:none;display:flex;align-items:center;gap:4px;padding:0 18px;border-bottom:1px solid #eadccb;background:#fffaf2}
+.aitab{border:0;border-bottom:2px solid transparent;background:transparent;color:#8b7768;padding:.68rem .7rem .58rem;font-family:var(--sans);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;margin-bottom:-1px}
+.aitab:hover{color:#5f1525}
+.aitab.on{color:#5f1525;border-bottom-color:var(--ed-gold)}
+.aikeystatus{margin-left:auto;border:1px solid #e2d2be;background:#fffdf9;color:#8b7768;border-radius:999px;padding:.28rem .58rem;font-family:var(--sans);font-size:.55rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.aikeystatus.on{border-color:rgba(76,154,106,.4);color:#31754f;background:#f3fbf6}
+.aikeystatus:hover{border-color:var(--ed-gold)}
+.aibody{flex:1;min-height:0;position:relative;overflow:hidden}
+.aipage{display:none;height:100%;min-height:0}
+.aipage.on{display:flex;flex-direction:column}
+.aichat{display:flex;flex-direction:column;height:100%;min-height:0}
+.aimsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 8px;display:flex;flex-direction:column;gap:11px;background:radial-gradient(900px 360px at 100% 0,rgba(201,164,94,.12),transparent 62%),#fffdf9}
+.aimsg{max-width:88%;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.aimsg.user{align-self:flex-end;align-items:flex-end}
+.aiwho{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:#a28c79;padding:0 4px}
+.aibubble{position:relative;padding:.66rem .82rem;border-radius:14px;font-size:.8rem;line-height:1.55;word-break:break-word;background:#fbf3e7;border:1px solid #eadccb;color:#3b2a22;box-shadow:0 6px 18px -16px rgba(74,18,32,.55)}
+.aimsg.user .aibubble{background:linear-gradient(135deg,#5f1525,#7c2136);border-color:#7c2136;color:#fff7e8;border-bottom-right-radius:5px}
+.aimsg.ai .aibubble{border-bottom-left-radius:5px}
+.aibubble strong{font-weight:600;color:#6d1b29}
+.aimsg.user .aibubble strong{color:#ffe9ba}
+.aibubble code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;background:rgba(74,18,32,.07);padding:.08rem .26rem;border-radius:4px}
+.aimsg.user .aibubble code{background:rgba(255,255,255,.14)}
+.aicopy{align-self:flex-start;border:0;background:transparent;color:#a28c79;font-family:var(--sans);font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:.08rem .18rem}
+.aicopy:hover{color:#6d1b29}
+.aimsg.user .aicopy{align-self:flex-end}
+.aipending .aibubble{display:flex;align-items:center;gap:5px;min-width:48px;justify-content:center}
+.aipending i{width:5px;height:5px;border-radius:50%;background:#b6863d;display:block;animation:aiDot 1s ease-in-out infinite}
+.aipending i:nth-child(2){animation-delay:.14s}
+.aipending i:nth-child(3){animation-delay:.28s}
+@keyframes aiDot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.aiquick{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 18px 6px;scrollbar-width:thin;background:#fffdf9}
+.aiquick button{flex:none;border:1px solid #e2d2be;background:#fffaf2;color:#7a5e48;border-radius:999px;padding:.34rem .62rem;font-family:var(--sans);font-size:.58rem;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+.aiquick button:hover{border-color:var(--ed-gold);background:#fbf1e0;color:#5f1525}
+.aiform{flex:none;padding:10px 18px 15px;border-top:1px solid #eadccb;background:#fff8ee}
+.aiform textarea,#aiShootPrompt{width:100%;box-sizing:border-box;resize:vertical;min-height:44px;max-height:170px;padding:.68rem .75rem;border:1px solid #e2d2be;border-radius:11px;background:#fffdf9;color:#3b2a22;font-family:var(--sans);font-size:.82rem;line-height:1.45;outline:none}
+.aiform textarea:focus,#aiShootPrompt:focus{border-color:var(--ed-gold);box-shadow:0 0 0 3px rgba(201,164,94,.14)}
+.aiform-row{display:flex;align-items:center;gap:10px;margin-top:7px}
+.aiform-row .aihint{margin:0;flex:1}
+.aigen{border:0;border-radius:10px;padding:.62rem .95rem;background:linear-gradient(100deg,#5f1525,#7c2136,#5f1525);background-size:200% 100%;color:#fff4e0;font-family:var(--sans);font-size:.66rem;letter-spacing:.13em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;animation:gbStudioFlow 9s ease-in-out infinite alternate;transition:transform .18s,opacity .18s;white-space:nowrap}
+.aigen:hover{transform:translateY(-1px)}
+.aigen:active{transform:translateY(1px)}
+.aigen:disabled{opacity:.5;cursor:not-allowed;transform:none;animation:none}
+.aigen svg{width:14px;height:14px}
+.aihint{margin:.45rem 0 0;font-size:.68rem;line-height:1.45;color:#8b7768}
+.aihint.err{color:#a53c34}
+.aihint.ok{color:#31754f}
+.aishoot{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px;background:radial-gradient(760px 340px at 100% 0,rgba(201,164,94,.12),transparent 62%),#fffdf9}
+.aishoot-grid{display:grid;grid-template-columns:minmax(270px,.92fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.aishoot-left{min-width:0;display:flex;flex-direction:column;gap:10px}
+.aidrop{position:relative;display:grid;place-items:center;min-height:190px;border:1px dashed #d8c7b2;border-radius:14px;background:#fdf8f1;cursor:pointer;overflow:hidden;transition:border-color .2s,background .2s,box-shadow .2s}
+.aidrop:hover,.aidrop.drop{border-color:var(--ed-gold);background:#fbf1e0;box-shadow:0 0 0 3px rgba(201,164,94,.14)}
+.aidrop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.aidrop-inner{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:18px;pointer-events:none}
+.aidrop-inner svg{width:28px;height:28px;color:#b6863d}
+.aidrop-inner span{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:#6d1b29}
+.aidrop-inner small{max-width:230px;font-size:.64rem;line-height:1.45;color:#9a8574}
+.aidrop.has-img{min-height:0;border-style:solid;background:#f3e7d7}
+.aidrop.has-img .aidrop-inner{display:none}
+.aidrop img{position:relative;width:100%;max-height:280px;display:block;object-fit:contain;background:#f7efe3}
+.aidrop-change{position:absolute;right:8px;bottom:8px;z-index:2;border:1px solid rgba(255,255,255,.4);background:rgba(36,19,18,.65);color:#fff;border-radius:999px;padding:.28rem .55rem;font-family:var(--sans);font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;pointer-events:none;backdrop-filter:blur(4px)}
+.aipresets{display:flex;flex-wrap:wrap;gap:6px}
+.aipresets button{border:1px solid #e2d2be;background:#fffaf2;color:#7a5e48;border-radius:999px;padding:.3rem .55rem;font-family:var(--sans);font-size:.56rem;letter-spacing:.04em;cursor:pointer}
+.aipresets button:hover{border-color:var(--ed-gold);background:#fbf1e0;color:#5f1525}
+.aisave{margin-top:2px;padding:10px;border:1px solid #eadccb;border-radius:12px;background:#fff8ee}
+.aisave .f{margin-top:0}
+.aisave .btn{margin-top:8px}
+.aishoot-right{min-width:0;min-height:300px;display:flex;flex-direction:column}
+.aishoot-empty{flex:1;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border:1px dashed #e2d2be;border-radius:16px;background:linear-gradient(180deg,#fffdf9,#fbf4e9);padding:24px}
+.aishoot-empty b{font-family:var(--serif);font-size:1.08rem;font-weight:600;color:#5f1525}
+.aishoot-empty p{max-width:250px;margin:0;font-size:.7rem;line-height:1.5;color:#9a8574}
+.aishoot-results{display:flex;flex-direction:column;gap:12px}
+.aishot-card{border:1px solid #e2d2be;border-radius:14px;overflow:hidden;background:#fffdf9;box-shadow:0 18px 44px -38px rgba(74,18,32,.6)}
+.aishot-imgwrap{background:#f3e7d7;display:grid;place-items:center;min-height:180px}
+.aishot-card img{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}
+.aishot-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 9px;border-top:1px solid #eadccb;background:#fff8ee}
+.aishot-actions a,.aishot-actions button{border:1px solid #e2d2be;background:#fffdf9;color:#6d1b29;border-radius:999px;padding:.28rem .58rem;font-family:var(--sans);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.aishot-actions a:hover,.aishot-actions button:hover{border-color:var(--ed-gold);background:#fbf1e0}
+.aishot-actions .aiprimary{background:#5f1525;color:#fff4e0;border-color:#5f1525}
+.aishot-actions .aiprimary:hover{background:#7c2136;border-color:#7c2136}
+.aisettings{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(34,16,20,.48);backdrop-filter:blur(4px)}
+.aisettings.on{display:flex;animation:aiFade .18s ease both}
+.aisettings-card{position:relative;box-sizing:border-box;width:min(560px,100%);max-height:100%;overflow-y:auto;background:#fffaf2;border:1px solid #d8c7b2;border-top:3px solid var(--ed-gold);border-radius:16px;padding:18px;box-shadow:0 30px 80px -36px rgba(0,0,0,.7)}
+.aisettings-card h3{margin:0 0 4px;font-family:var(--serif);font-size:1.22rem;color:#5f1525}
+.aisettings-card .aihint{margin-top:7px}
+.aikeyrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.aikeyrow .btn{width:auto;flex:1;min-width:90px;padding:.5rem .6rem;font-size:.6rem}
+.aihead .linkx{position:static}
+@media (max-width:760px){
+  .aimodal{padding:0}
+  .aicard{width:100%;height:100dvh;max-height:none;border-radius:0;border-left:0;border-right:0;border-bottom:0}
+  .aihead{padding:12px 13px 11px}
+  .aihead p{display:none}
+  .aihead h3{font-size:1.18rem}
+  .aiorb{width:34px;height:34px;border-radius:11px}
+  .aiorb svg{width:18px;height:18px}
+  .aitabs{padding:0 12px;overflow-x:auto}
+  .aimsgs{padding:14px 13px 6px}
+  .aiquick{padding:8px 13px 5px}
+  .aiform{padding:9px 13px 12px}
+  .aishoot{padding:13px}
+  .aishoot-grid{grid-template-columns:1fr;gap:13px}
+  .aishoot-empty{min-height:210px}
+  .aishoot-right{min-height:0}
+  .aisettings{padding:10px}
+}
+@media (max-width:560px){
+  .tbtn--ai span{display:none}
+  .tbtn--ai{padding:.46rem .58rem}
+  .aikeystatus{display:none}
+  .aiform-row .aihint{display:none}
+  .aiform-row .aigen{width:100%}
+}
+@media (max-width:400px){
+  #replayFx{width:34px;min-width:34px;padding:0;font-size:0;justify-content:center}
+  #replayFx svg{width:15px;height:15px}
+}
+@media (max-width:340px){
+  #previewBtn{width:34px;min-width:34px;padding:0;font-size:0;justify-content:center}
+  #previewBtn svg{width:15px;height:15px}
+}
 </style>
 </head>
 
@@ -675,13 +820,17 @@ body.preview .stage{background:var(--bg)}
     <div class="tb-right">
       <span class="save" id="saveState">Saved ✓</span>
       <span class="stats" id="studioStats"><b id="statProducts">0</b> products · <b id="statSets">0</b> sets · <b id="statPhotos">0</b> photos</span>
-      <button class="tbtn" id="previewBtn" type="button">
+      <button class="tbtn" id="previewBtn" type="button" aria-label="Preview">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
         Preview
       </button>
       <button class="tbtn" id="replayFx" type="button" aria-label="Replay card animations">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
         Replay
+      </button>
+      <button class="tbtn tbtn--ai" id="aiOpenBtn" type="button" aria-haspopup="dialog" aria-controls="aiModal" title="AI Studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>
+        <span>AI</span>
       </button>
       <button class="tbtn tbtn--solid" id="exportTop" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>
@@ -1021,6 +1170,145 @@ body.preview .stage{background:var(--bg)}
       <button class="btn btn--solid" id="linkCopy" type="button">Copy link</button>
       <button class="btn" id="linkOpen" type="button">Open</button>
       <button class="btn" id="linkWa" type="button">WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="aimodal" id="aiModal" aria-hidden="true">
+  <div class="aicard" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+    <header class="aihead">
+      <div class="aihead-left">
+        <span class="aiorb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>
+        </span>
+        <div>
+          <h3 id="aiTitle">AI Studio</h3>
+          <p>Catalogue ke liye likhein, ya dummy photo se AI fashion shoot banayein.</p>
+        </div>
+      </div>
+      <div class="aihead-actions">
+        <button class="aigear" id="aiSettingsBtn" type="button" aria-expanded="false" aria-controls="aiSettings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.36.35.7.6 1 .3.3.7.45 1.1.45H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.55Z"/></svg>
+          Settings
+        </button>
+        <button class="linkx" id="aiCloseBtn" type="button" aria-label="Close AI Studio">×</button>
+      </div>
+    </header>
+
+    <div class="aitabs" role="tablist" aria-label="AI tools">
+      <button class="aitab on" id="aiTabChat" type="button" role="tab" aria-selected="true" data-ai-tab="chat">Chat</button>
+      <button class="aitab" id="aiTabShoot" type="button" role="tab" aria-selected="false" data-ai-tab="shoot">AI Shoot</button>
+      <button class="aikeystatus" id="aiKeyStatus" type="button" title="AI settings kholein">Key set nahi</button>
+    </div>
+
+    <div class="aibody">
+      <section class="aipage on" id="aiChatPage" role="tabpanel" aria-labelledby="aiTabChat">
+        <div class="aichat">
+          <div class="aimsgs" id="aiMessages" aria-live="polite"></div>
+          <div class="aiquick" id="aiQuickPrompts">
+            <button type="button" data-ai-prompt="Mere catalogue ke liye ek naye product ka title aur short description likho.">Product title + description</button>
+            <button type="button" data-ai-prompt="Is catalogue ke liye WhatsApp par bhejne ke liye ek chhota attractive caption likho.">WhatsApp caption</button>
+            <button type="button" data-ai-prompt="Mere catalogue me kya missing ya improve karne layak hai? Short points me batao.">Catalogue review</button>
+            <button type="button" data-ai-prompt="In products ke liye price range suggest karo — premium Indian ethnic wear brand ke hisaab se.">Price suggestion</button>
+          </div>
+          <form class="aiform" id="aiChatForm">
+            <textarea id="aiInput" rows="2" maxlength="2000" placeholder="Apna sawaal ya instruction likhein…" aria-label="AI ko message"></textarea>
+            <div class="aiform-row">
+              <span class="aihint" id="aiChatHint">Enter = send · Shift+Enter = new line</span>
+              <button class="aigen" id="aiSendBtn" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"/><path d="M10.5 13.5 21 3"/></svg>
+                Send
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="aipage" id="aiShootPage" role="tabpanel" aria-labelledby="aiTabShoot">
+        <div class="aishoot">
+          <div class="aishoot-grid">
+            <div class="aishoot-left">
+              <label class="aidrop" id="aiDrop" for="aiShootPhoto">
+                <input type="file" id="aiShootPhoto" accept="image/*">
+                <div class="aidrop-inner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+                  <span>Dummy photo upload karein</span>
+                  <small>Product ya rough photo — AI isse naya fashion shoot banayega.</small>
+                </div>
+                <img id="aiShootPreview" alt="Reference photo" hidden>
+                <span class="aidrop-change" id="aiDropChange" hidden>Change photo</span>
+              </label>
+              <label class="f"><span>Shoot instructions</span>
+                <textarea id="aiShootPrompt" rows="4" maxlength="1500" placeholder="Model is garment ko pehen kar studio me khadi hai, soft daylight, full body, clean premium background…">Model is garment ko pehen kar studio me khadi hai, soft daylight, full body, clean premium background, photorealistic fashion catalogue photo.</textarea>
+              </label>
+              <div class="aipresets" id="aiShootPresets">
+                <button type="button" data-ai-preset="studio">Studio</button>
+                <button type="button" data-ai-preset="model">Model shoot</button>
+                <button type="button" data-ai-preset="outdoor">Golden hour</button>
+                <button type="button" data-ai-preset="flatlay">Flat lay</button>
+              </div>
+              <button class="aigen" id="aiShootBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>
+                Generate AI shoot
+              </button>
+              <p class="aihint" id="aiShootStatus">Photo optional hai — bina photo bhi prompt se image ban sakti hai.</p>
+              <div class="aisave" id="aiSaveRow" hidden>
+                <label class="f"><span>Generated photo ko product me add karein</span>
+                  <select id="aiProductSelect"></select>
+                </label>
+                <p class="aihint">Har generated image ke niche “Add to product” button se usi product ki photos me daal sakte hain.</p>
+              </div>
+            </div>
+
+            <div class="aishoot-right">
+              <div class="aishoot-empty" id="aiShootEmpty">
+                <span class="aiorb small" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg>
+                </span>
+                <b>AI shoot preview</b>
+                <p>Dummy photo + instructions dein. Generated photos yahan aayengi.</p>
+              </div>
+              <div class="aishoot-results" id="aiShootResults"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="aisettings" id="aiSettings">
+      <div class="aisettings-card" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+        <button class="linkx" id="aiSettingsClose" type="button" aria-label="Close AI settings" style="position:absolute;top:8px;right:10px">×</button>
+        <h3 id="aiSettingsTitle">Gemini settings</h3>
+        <p class="aihint">Key sirf is browser me save hoti hai. Public ya shared computer par save na karein.</p>
+        <label class="f"><span>API key</span>
+          <input id="aiKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+        </label>
+        <div class="aikeyrow">
+          <button class="btn" id="aiKeyToggle" type="button">Show key</button>
+          <button class="btn btn--solid" id="aiKeySave" type="button">Save &amp; test</button>
+          <button class="btn" id="aiKeyClear" type="button">Clear</button>
+        </div>
+        <div class="row2">
+          <label class="f"><span>Text model</span>
+            <select id="aiTextModel">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (fast)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (smart)</option>
+              <option value="gemini-flash-latest">Gemini Flash latest</option>
+              <option value="gemini-3-flash-preview">Gemini 3 Flash preview</option>
+            </select>
+          </label>
+          <label class="f"><span>Image model</span>
+            <select id="aiImageModel">
+              <option value="gemini-2.5-flash-image">Gemini 2.5 Flash Image</option>
+              <option value="gemini-3.1-flash-image">Gemini 3.1 Flash Image</option>
+              <option value="gemini-3-pro-image">Gemini 3 Pro Image</option>
+              <option value="gemini-3.1-flash-lite-image">Gemini 3.1 Flash Lite Image</option>
+            </select>
+          </label>
+        </div>
+        <p class="aihint" id="aiKeyMsg">Tip: image generation ke liye Google AI Studio me billing/quota chahiye ho sakta hai. Free tier par 429 aa sakta hai.</p>
+        <p class="aihint">Key direct browser se Google tak jaati hai — hamare server se nahi guzarti.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -4597,6 +4885,704 @@ body.preview .stage{background:var(--bg)}
     toast("Ready for a new catalogue");
   });
 
+  /* ---------------- AI Studio (BYOK) ---------------- */
+  function initAIStudio() {
+    var modal = document.getElementById("aiModal");
+    if (!modal) return;
+    var KEY_LS = "gb-ai-gemini-key-v1";
+    var TEXT_MODEL_LS = "gb-ai-text-model-v1";
+    var IMAGE_MODEL_LS = "gb-ai-image-model-v1";
+    var DEFAULT_TEXT_MODEL = "gemini-2.5-flash";
+    var DEFAULT_IMAGE_MODEL = "gemini-2.5-flash-image";
+    var API = "https://generativelanguage.googleapis.com/v1beta";
+    var ai = {
+      messages: [],
+      chatBusy: false,
+      shootBusy: false,
+      ref: null,
+      lastPrompt: ""
+    };
+    function $id(id) { return document.getElementById(id); }
+    var els = {
+      openBtn: $id("aiOpenBtn"),
+      modal: modal,
+      closeBtn: $id("aiCloseBtn"),
+      settingsBtn: $id("aiSettingsBtn"),
+      keyStatus: $id("aiKeyStatus"),
+      tabs: modal.querySelectorAll("[data-ai-tab]"),
+      chatPage: $id("aiChatPage"),
+      shootPage: $id("aiShootPage"),
+      msgs: $id("aiMessages"),
+      form: $id("aiChatForm"),
+      input: $id("aiInput"),
+      sendBtn: $id("aiSendBtn"),
+      quick: $id("aiQuickPrompts"),
+      settings: $id("aiSettings"),
+      settingsClose: $id("aiSettingsClose"),
+      keyInput: $id("aiKeyInput"),
+      keyToggle: $id("aiKeyToggle"),
+      keySave: $id("aiKeySave"),
+      keyClear: $id("aiKeyClear"),
+      keyMsg: $id("aiKeyMsg"),
+      textModel: $id("aiTextModel"),
+      imageModel: $id("aiImageModel"),
+      drop: $id("aiDrop"),
+      shootPhoto: $id("aiShootPhoto"),
+      preview: $id("aiShootPreview"),
+      dropChange: $id("aiDropChange"),
+      shootPrompt: $id("aiShootPrompt"),
+      shootBtn: $id("aiShootBtn"),
+      shootStatus: $id("aiShootStatus"),
+      shootPresets: $id("aiShootPresets"),
+      shootEmpty: $id("aiShootEmpty"),
+      results: $id("aiShootResults"),
+      saveRow: $id("aiSaveRow"),
+      productSelect: $id("aiProductSelect")
+    };
+    if (!els.openBtn || !els.form) return;
+
+    function lsGet(k, fallback) {
+      try {
+        var v = localStorage.getItem(k);
+        return v == null ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+    function lsSet(k, v) {
+      try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+    }
+    function lsDel(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+    function apiKey() { return String(lsGet(KEY_LS, "")).trim(); }
+    function textModel() { return els.textModel.value || DEFAULT_TEXT_MODEL; }
+    function imageModel() { return els.imageModel.value || DEFAULT_IMAGE_MODEL; }
+
+    function setKeyStatus() {
+      var has = !!apiKey();
+      els.keyStatus.textContent = has ? "Key saved ✓" : "Key set nahi";
+      els.keyStatus.classList.toggle("on", has);
+      els.keyStatus.title = has ? "AI settings — key saved in this browser" : "AI settings — Gemini key add karein";
+    }
+    function setKeyMsg(text, kind) {
+      els.keyMsg.textContent = text;
+      els.keyMsg.className = "aihint" + (kind ? " " + kind : "");
+    }
+    function loadSettings() {
+      els.keyInput.value = apiKey();
+      var savedText = lsGet(TEXT_MODEL_LS, DEFAULT_TEXT_MODEL);
+      var savedImage = lsGet(IMAGE_MODEL_LS, DEFAULT_IMAGE_MODEL);
+      setSelect(els.textModel, savedText, DEFAULT_TEXT_MODEL);
+      setSelect(els.imageModel, savedImage, DEFAULT_IMAGE_MODEL);
+    }
+    function setSelect(sel, value, fallback) {
+      var found = false;
+      for (var i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].value === value) found = true;
+      }
+      sel.value = found ? value : fallback;
+    }
+    function openSettings() {
+      loadSettings();
+      els.settings.classList.add("on");
+      els.settingsBtn.setAttribute("aria-expanded", "true");
+      setTimeout(function () { els.keyInput.focus(); }, 80);
+    }
+    function closeSettings() {
+      els.settings.classList.remove("on");
+      els.settingsBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function formatAI(text) {
+      var h = esc(text);
+      h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      h = h.replace(/`([^`]+)`/g, "<code>$1</code>");
+      h = h.replace(/\n/g, "<br>");
+      return h;
+    }
+    function scrollMessages() {
+      setTimeout(function () { els.msgs.scrollTop = els.msgs.scrollHeight; }, 20);
+    }
+    function copyText(text) {
+      return new Promise(function (resolve, reject) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(resolve).catch(reject);
+          return;
+        }
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) resolve(); else reject(new Error("Copy nahi hua"));
+        } catch (e) { reject(e); }
+      });
+    }
+    function addMessage(role, text) {
+      var wrap = document.createElement("div");
+      wrap.className = "aimsg " + role;
+      var who = document.createElement("span");
+      who.className = "aiwho";
+      who.textContent = role === "user" ? "Aap" : "AI";
+      var bubble = document.createElement("div");
+      bubble.className = "aibubble";
+      bubble.innerHTML = formatAI(text);
+      wrap.appendChild(who);
+      wrap.appendChild(bubble);
+      if (role === "ai" && text) {
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "aicopy";
+        copy.textContent = "Copy";
+        copy.addEventListener("click", function () {
+          copyText(text).then(function () {
+            copy.textContent = "Copied ✓";
+            setTimeout(function () { copy.textContent = "Copy"; }, 1400);
+          }).catch(function () { toast("Copy nahi hua"); });
+        });
+        wrap.appendChild(copy);
+      }
+      els.msgs.appendChild(wrap);
+      scrollMessages();
+      return wrap;
+    }
+    function addPending() {
+      var wrap = document.createElement("div");
+      wrap.className = "aimsg ai aipending";
+      wrap.innerHTML = '<span class="aiwho">AI</span><div class="aibubble"><i></i><i></i><i></i></div>';
+      els.msgs.appendChild(wrap);
+      scrollMessages();
+      return wrap;
+    }
+    function removePending(el) {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function userError(err) {
+      var msg = err && err.message ? err.message : "";
+      if (!msg || /failed to fetch|networkerror|load failed/i.test(msg)) {
+        return "Network problem. Internet check karein, ya API key/CORS block ho sakta hai.";
+      }
+      return msg;
+    }
+    function apiError(status, raw, data) {
+      var msg = data && data.error && data.error.message ? String(data.error.message) : String(raw || "");
+      var low = msg.toLowerCase();
+      if (status === 429 || low.indexOf("quota") > -1 || low.indexOf("rate limit") > -1) {
+        return "AI quota/limit poori ho gayi. Google AI Studio me billing ya quota check karein. Image generation ke liye free tier par aksar quota 0 hota hai.";
+      }
+      if (status === 400 && (low.indexOf("api key") > -1 || low.indexOf("invalid") > -1)) {
+        return "API key galat lag rahi hai. Settings me key dobara paste karein.";
+      }
+      if (status === 401 || status === 403) {
+        return "API key is model ko use karne ki permission nahi de rahi. Key permissions/quota check karein.";
+      }
+      if (status === 404) {
+        return "Ye model is key par available nahi hai. Settings me doosra model select karein.";
+      }
+      if (status >= 500) {
+        return "Google AI server busy hai. Thodi der baad dobara try karein.";
+      }
+      return msg ? ("AI error: " + msg.replace(/\s+/g, " ").slice(0, 280)) : ("AI request fail (" + status + ")");
+    }
+    function apiPost(key, model, body, canRetry) {
+      return fetch(API + "/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        return res.text().then(function (raw) {
+          var data = null;
+          try { data = JSON.parse(raw); } catch (e) {}
+          if (!res.ok) {
+            var msg = data && data.error && data.error.message ? String(data.error.message) : raw;
+            if (canRetry && res.status === 400 && /response.?modalit/i.test(msg)) {
+              var next = JSON.parse(JSON.stringify(body));
+              if (next.generationConfig) delete next.generationConfig.responseModalities;
+              return apiPost(key, model, next, false);
+            }
+            throw new Error(apiError(res.status, raw, data));
+          }
+          if (!data) throw new Error("AI response samajh nahi aaya. Dobara try karein.");
+          return data;
+        });
+      });
+    }
+    function extractText(data) {
+      var cand = (data.candidates || [])[0];
+      if (!cand) {
+        var fb = data.promptFeedback || {};
+        if (fb.blockReason) throw new Error("Prompt block ho gaya (" + fb.blockReason + "). Thoda different likhein.");
+        throw new Error("AI se koi response nahi mila.");
+      }
+      var parts = (cand.content && cand.content.parts) || [];
+      var text = parts.map(function (p) { return p.text || ""; }).join("").trim();
+      if (!text) {
+        if (cand.finishReason === "SAFETY") throw new Error("AI ne safety policy ki wajah se jawab rok diya. Prompt thoda different karein.");
+        if (cand.finishReason === "MAX_TOKENS") throw new Error("Jawab limit me poora nahi aaya. Chhota sawaal poochhein.");
+        throw new Error("AI ne is baar koi text nahi diya.");
+      }
+      return text;
+    }
+    function extractLooseText(data) {
+      var cand = (data.candidates || [])[0];
+      var parts = (cand && cand.content && cand.content.parts) || [];
+      return parts.map(function (p) { return p.text || ""; }).join("").trim();
+    }
+    function extractImages(data) {
+      var out = [];
+      (data.candidates || []).forEach(function (cand) {
+        var parts = (cand.content && cand.content.parts) || [];
+        parts.forEach(function (part) {
+          var inl = part.inlineData || part.inline_data;
+          if (inl && inl.data) {
+            out.push({
+              mimeType: inl.mimeType || inl.mime_type || "image/png",
+              data: inl.data
+            });
+          }
+        });
+      });
+      return out;
+    }
+
+    function studioContext() {
+      var meta = (state && state.meta) || {};
+      var products = (state && state.products) || [];
+      var lines = [];
+      lines.push("Brand: " + (meta.brand || "Global Balika"));
+      lines.push("Tagline: " + (meta.tagline || "(not set)"));
+      lines.push("Language setting: " + (meta.lang || "hinglish"));
+      lines.push("Products in catalogue: " + products.length);
+      products.slice(0, 24).forEach(function (p, i) {
+        var colors = (p.colors || []).map(function (c) { return String((c && c.name) || "").trim(); }).filter(Boolean).join(", ");
+        lines.push("- " + (i + 1) + ". " + (p.name || "Untitled product") +
+          " | price: " + (p.price || "not set") +
+          " | fabric: " + (p.fabric || "not set") +
+          " | sizes: " + (p.sizes || "not set") +
+          (colors ? " | colours: " + colors : ""));
+      });
+      if (products.length > 24) lines.push("- …and " + (products.length - 24) + " more products");
+      return lines.join("\n");
+    }
+    function systemPrompt() {
+      return "You are the built-in AI assistant for the Global Balika Catalogue Studio, a premium Indian ethnic-wear catalogue editor. " +
+        "Help the owner write product titles, descriptions, WhatsApp captions, pricing suggestions, and catalogue improvements. " +
+        "Reply in the same language the user uses (Hinglish, Hindi, or English). Be concise, practical, and ready to paste. " +
+        "You can suggest AI Shoot prompts too. Never claim you changed the catalogue or generated photos; you can only give suggestions and text. " +
+        "Current studio data:\n" + studioContext();
+    }
+    function requestText(key, text) {
+      var contents = ai.messages.slice(-14).filter(function (m) { return m.text; }).map(function (m) {
+        return { role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] };
+      });
+      return apiPost(key, textModel(), {
+        systemInstruction: { parts: [{ text: systemPrompt() }] },
+        contents: contents,
+        generationConfig: { temperature: 0.7, maxOutputTokens: 1400 }
+      }, false).then(extractText);
+    }
+    function sendChat(raw) {
+      var text = String(raw || "").trim();
+      if (!text || ai.chatBusy) return;
+      var key = apiKey();
+      if (!key) {
+        addMessage("ai", "Pehle Settings me Gemini API key save karein. Key sirf is browser me rehti hai.");
+        openSettings();
+        return;
+      }
+      ai.messages.push({ role: "user", text: text });
+      addMessage("user", text);
+      els.input.value = "";
+      ai.chatBusy = true;
+      els.sendBtn.disabled = true;
+      els.sendBtn.setAttribute("aria-busy", "true");
+      var pending = addPending();
+      requestText(key, text).then(function (reply) {
+        removePending(pending);
+        ai.messages.push({ role: "model", text: reply });
+        addMessage("ai", reply);
+      }).catch(function (err) {
+        removePending(pending);
+        addMessage("ai", "AI se jawab nahi aaya.\n\n" + userError(err));
+      }).then(function () {
+        ai.chatBusy = false;
+        els.sendBtn.disabled = false;
+        els.sendBtn.removeAttribute("aria-busy");
+      });
+    }
+
+    function setShootStatus(text, kind) {
+      els.shootStatus.textContent = text;
+      els.shootStatus.className = "aihint" + (kind ? " " + kind : "");
+    }
+    function imageFileToData(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onerror = function () { reject(new Error("Photo padhi nahi ja saki.")); };
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) { reject(new Error("Photo ka size detect nahi hua.")); return; }
+            var max = 1400;
+            var scale = Math.min(1, max / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale));
+            var ch = Math.max(1, Math.round(h * scale));
+            var c = document.createElement("canvas");
+            c.width = cw;
+            c.height = ch;
+            var x = c.getContext("2d");
+            x.fillStyle = "#ffffff";
+            x.fillRect(0, 0, cw, ch);
+            x.drawImage(img, 0, 0, cw, ch);
+            var dataUrl;
+            try { dataUrl = c.toDataURL("image/jpeg", 0.9); }
+            catch (e) { reject(new Error("Photo process nahi ho saki.")); return; }
+            resolve({ dataUrl: dataUrl, mimeType: "image/jpeg", base64: dataUrl.split(",")[1] });
+          };
+          img.onerror = function () { reject(new Error("Ye photo format browser me nahi khul raha. JPG/PNG use karein.")); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function handleShootFile(file) {
+      if (!file || !/^image\//.test(file.type || "")) {
+        setShootStatus("Sirf image file (JPG/PNG) upload karein.", "err");
+        return;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        setShootStatus("Photo 25 MB se chhoti honi chahiye.", "err");
+        return;
+      }
+      setShootStatus("Photo process ho rahi hai…", "");
+      imageFileToData(file).then(function (ref) {
+        ai.ref = ref;
+        els.preview.src = ref.dataUrl;
+        els.preview.hidden = false;
+        els.dropChange.hidden = false;
+        els.drop.classList.add("has-img");
+        setShootStatus("Reference photo ready. Instructions check karke Generate dabayein.", "ok");
+      }).catch(function (err) {
+        ai.ref = null;
+        setShootStatus(userError(err), "err");
+      });
+    }
+    function buildShootPrompt(userText) {
+      var refLine = ai.ref
+        ? "Use the supplied reference photo as the garment reference. Keep the garment's colour, fabric, print, embroidery and silhouette exactly as shown."
+        : "No reference photo is supplied. Create a fresh editorial fashion image from the creative direction.";
+      var direction = String(userText || "").trim() || "Premium studio fashion shoot for an Indian ethnic-wear catalogue.";
+      return "You are a professional fashion photographer creating one photorealistic catalogue image for a premium Indian ethnic-wear brand. " +
+        refLine + " Do not add logos, captions, watermarks or extra people. Preserve the garment design faithfully. " +
+        "\n\nCreative direction: " + direction +
+        "\n\nOutput a single high-resolution portrait image with soft professional lighting, natural skin tones, sharp focus on the garment, and a clean premium background.";
+    }
+    function requestImage(key, prompt) {
+      var parts = [];
+      if (ai.ref) parts.push({ inlineData: { mimeType: ai.ref.mimeType, data: ai.ref.base64 } });
+      parts.push({ text: prompt });
+      return apiPost(key, imageModel(), {
+        contents: [{ role: "user", parts: parts }],
+        generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
+      }, true);
+    }
+    function renderProductOptions() {
+      if (!els.productSelect) return;
+      var prev = els.productSelect.value;
+      els.productSelect.innerHTML = "";
+      var products = (state && state.products) || [];
+      if (!products.length) {
+        var empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = "Koi product nahi hai";
+        els.productSelect.appendChild(empty);
+        return;
+      }
+      products.forEach(function (p) {
+        var opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name || "Untitled product";
+        els.productSelect.appendChild(opt);
+      });
+      if (prev) setSelect(els.productSelect, prev, products[0].id);
+      else els.productSelect.value = products[0].id;
+    }
+    function dataUrlToBlob(url) {
+      var comma = url.indexOf(",");
+      var meta = url.slice(0, comma);
+      var mime = (meta.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+      var bin = atob(url.slice(comma + 1));
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+    function addImageToProduct(img, url) {
+      if (!state || !Array.isArray(state.products)) return;
+      var id = els.productSelect.value;
+      var p = state.products.filter(function (x) { return x.id === id; })[0];
+      if (!p) { toast("Pehle product select karein"); return; }
+      if (!Array.isArray(p.extra)) p.extra = [];
+      if (p.extra.length >= 12) { toast("Is product me maximum 12 extra photos allowed hain"); return; }
+      try {
+        var blob = dataUrlToBlob(url);
+        var ext = /png/i.test(img.mimeType) ? "png" : "jpg";
+        var file;
+        try { file = new File([blob], "ai-shoot-" + Date.now() + "." + ext, { type: blob.type || "image/jpeg" }); }
+        catch (e) { file = blob; }
+        handleFile(file, { id: p.id, index: p.extra.length });
+        toast("AI shoot \"" + (p.name || "product") + "\" ki photos me add ho rahi hai");
+      } catch (e) {
+        toast("Image add nahi hui. Dobara try karein.");
+      }
+    }
+    function renderShootImages(images, prompt) {
+      els.results.innerHTML = "";
+      var stamp = Date.now();
+      images.forEach(function (img, i) {
+        var url = "data:" + img.mimeType + ";base64," + img.data;
+        var ext = /png/i.test(img.mimeType) ? "png" : "jpg";
+        var name = "global-balika-ai-shoot-" + stamp + "-" + (i + 1) + "." + ext;
+        var card = document.createElement("div");
+        card.className = "aishot-card";
+        var wrap = document.createElement("div");
+        wrap.className = "aishot-imgwrap";
+        var image = document.createElement("img");
+        image.alt = "AI generated shoot " + (i + 1);
+        image.loading = "lazy";
+        image.src = url;
+        wrap.appendChild(image);
+        var acts = document.createElement("div");
+        acts.className = "aishot-actions";
+        var dl = document.createElement("a");
+        dl.href = url;
+        dl.download = name;
+        dl.textContent = "Download";
+        acts.appendChild(dl);
+        var add = document.createElement("button");
+        add.type = "button";
+        add.className = "aiprimary";
+        add.textContent = "Add to product";
+        add.addEventListener("click", function () { addImageToProduct(img, url); });
+        acts.appendChild(add);
+        var cp = document.createElement("button");
+        cp.type = "button";
+        cp.textContent = "Copy prompt";
+        cp.addEventListener("click", function () {
+          copyText(prompt).then(function () {
+            cp.textContent = "Copied ✓";
+            setTimeout(function () { cp.textContent = "Copy prompt"; }, 1400);
+          }).catch(function () { toast("Copy nahi hua"); });
+        });
+        acts.appendChild(cp);
+        card.appendChild(wrap);
+        card.appendChild(acts);
+        els.results.appendChild(card);
+      });
+      els.saveRow.hidden = false;
+      renderProductOptions();
+    }
+    function generateShoot() {
+      if (ai.shootBusy) return;
+      var key = apiKey();
+      if (!key) {
+        setShootStatus("Pehle Settings me Gemini API key save karein.", "err");
+        openSettings();
+        return;
+      }
+      ai.shootBusy = true;
+      els.shootBtn.disabled = true;
+      els.saveRow.hidden = true;
+      els.shootEmpty.hidden = true;
+      els.results.innerHTML = '<div class="aishot-card"><div class="aishoot-empty" style="min-height:320px"><span class="aiorb small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></svg></span><b>Generating AI shoot…</b><p>Reference aur instructions AI ko bheje ja rahe hain. Thoda time lag sakta hai.</p></div></div>';
+      setShootStatus("AI shoot generate ho rahi hai…", "");
+      var prompt = buildShootPrompt(els.shootPrompt.value);
+      ai.lastPrompt = prompt;
+      requestImage(key, prompt).then(function (data) {
+        var images = extractImages(data);
+        if (!images.length) {
+          var txt = extractLooseText(data);
+          if (txt) throw new Error(txt);
+          var reason = (data.candidates && data.candidates[0] && data.candidates[0].finishReason) || "";
+          if (reason === "SAFETY") throw new Error("Prompt safety policy se block ho gaya. Instructions thoda different karein.");
+          throw new Error("AI ne image nahi banayi. Prompt badal kar dobara try karein.");
+        }
+        renderShootImages(images, prompt);
+        setShootStatus(images.length + " image" + (images.length > 1 ? "s" : "") + " ready. Download karein ya product me add karein.", "ok");
+      }).catch(function (err) {
+        els.results.innerHTML = "";
+        els.shootEmpty.hidden = false;
+        setShootStatus(userError(err), "err");
+      }).then(function () {
+        ai.shootBusy = false;
+        els.shootBtn.disabled = false;
+      });
+    }
+    function testKey(key) {
+      setKeyMsg("Key test ho rahi hai…", "");
+      fetch(API + "/models?pageSize=1", { headers: { "x-goog-api-key": key } }).then(function (res) {
+        return res.text().then(function (raw) {
+          var data = null;
+          try { data = JSON.parse(raw); } catch (e) {}
+          if (!res.ok) throw new Error(apiError(res.status, raw, data));
+          var count = data && data.models ? data.models.length : 0;
+          setKeyMsg("Key kaam kar rahi hai ✓" + (count ? " (models access ho rahe hain)" : ""), "ok");
+        });
+      }).catch(function (err) {
+        setKeyMsg(userError(err), "err");
+      });
+    }
+
+    function setTab(tab) {
+      Array.prototype.forEach.call(els.tabs, function (btn) {
+        var on = btn.getAttribute("data-ai-tab") === tab;
+        btn.classList.toggle("on", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      els.chatPage.classList.toggle("on", tab === "chat");
+      els.shootPage.classList.toggle("on", tab === "shoot");
+      if (tab === "shoot") renderProductOptions();
+    }
+    function openAI(tab) {
+      els.modal.classList.add("on");
+      els.modal.setAttribute("aria-hidden", "false");
+      setKeyStatus();
+      renderProductOptions();
+      setTab(tab || "chat");
+      setTimeout(function () {
+        if (tab === "shoot") els.shootPrompt.focus();
+        else els.input.focus();
+      }, 120);
+    }
+    function closeAI() {
+      closeSettings();
+      els.modal.classList.remove("on");
+      els.modal.setAttribute("aria-hidden", "true");
+      if (els.openBtn) els.openBtn.focus();
+    }
+
+    els.openBtn.addEventListener("click", function () { openAI("chat"); });
+    els.closeBtn.addEventListener("click", closeAI);
+    els.settingsBtn.addEventListener("click", function () {
+      if (els.settings.classList.contains("on")) closeSettings(); else openSettings();
+    });
+    els.keyStatus.addEventListener("click", openSettings);
+    els.settingsClose.addEventListener("click", closeSettings);
+    els.settings.addEventListener("click", function (e) {
+      if (e.target === els.settings) closeSettings();
+    });
+    els.modal.addEventListener("click", function (e) {
+      if (e.target === els.modal) closeAI();
+    });
+    Array.prototype.forEach.call(els.tabs, function (btn) {
+      btn.addEventListener("click", function () { setTab(btn.getAttribute("data-ai-tab")); });
+    });
+    els.form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      sendChat(els.input.value);
+    });
+    els.input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendChat(els.input.value);
+      }
+    });
+    if (els.quick) {
+      els.quick.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-ai-prompt]");
+        if (btn) sendChat(btn.getAttribute("data-ai-prompt"));
+      });
+    }
+
+    els.keyToggle.addEventListener("click", function () {
+      var showing = els.keyInput.type === "text";
+      els.keyInput.type = showing ? "password" : "text";
+      els.keyToggle.textContent = showing ? "Show key" : "Hide key";
+    });
+    els.keySave.addEventListener("click", function () {
+      var key = els.keyInput.value.trim();
+      if (key && key.length < 10) {
+        setKeyMsg("Key bahut chhoti lag rahi hai. Poori Gemini API key paste karein.", "err");
+        return;
+      }
+      if (key) {
+        if (!lsSet(KEY_LS, key)) { setKeyMsg("Browser storage full hai — key save nahi hui.", "err"); return; }
+      } else {
+        lsDel(KEY_LS);
+      }
+      lsSet(TEXT_MODEL_LS, textModel());
+      lsSet(IMAGE_MODEL_LS, imageModel());
+      setKeyStatus();
+      if (key) testKey(key); else setKeyMsg("Key clear ho gayi. AI use karne ke liye key daalein.", "");
+    });
+    els.keyClear.addEventListener("click", function () {
+      els.keyInput.value = "";
+      lsDel(KEY_LS);
+      setKeyStatus();
+      setKeyMsg("Key clear ho gayi. AI use karne ke liye key daalein.", "");
+    });
+    els.textModel.addEventListener("change", function () { lsSet(TEXT_MODEL_LS, textModel()); });
+    els.imageModel.addEventListener("change", function () { lsSet(IMAGE_MODEL_LS, imageModel()); });
+
+    els.shootPhoto.addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (file) handleShootFile(file);
+    });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      els.drop.addEventListener(ev, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        els.drop.classList.add("drop");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      els.drop.addEventListener(ev, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        els.drop.classList.remove("drop");
+      });
+    });
+    els.drop.addEventListener("drop", function (e) {
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) handleShootFile(file);
+    });
+    var PRESETS = {
+      studio: "Model is garment ko pehen kar premium studio me khadi hai, soft diffused daylight, full body, clean warm-beige background, photorealistic fashion catalogue photo.",
+      model: "Elegant Indian model is garment ko pehen kar three-quarter pose me hai, natural makeup, soft studio lighting, premium ethnic-wear campaign look, sharp focus on the outfit.",
+      outdoor: "Model is garment ko pehen kar golden-hour outdoor haveli courtyard me hai, warm sunlight, soft shadows, elegant editorial fashion shoot, no text.",
+      flatlay: "Premium flat-lay of the garment on a warm ivory fabric background, styled with subtle brass accessories, soft overhead light, catalogue product photo, no model."
+    };
+    if (els.shootPresets) {
+      els.shootPresets.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-ai-preset]");
+        if (!btn) return;
+        var preset = PRESETS[btn.getAttribute("data-ai-preset")];
+        if (preset) {
+          els.shootPrompt.value = preset;
+          els.shootPrompt.focus();
+        }
+      });
+    }
+    els.shootBtn.addEventListener("click", generateShoot);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (els.settings.classList.contains("on")) closeSettings();
+      else if (els.modal.classList.contains("on")) closeAI();
+    });
+
+    addMessage("ai", "Namaste! Main aapka Global Balika catalogue assistant hoon.\n\nChat me product title, description, WhatsApp caption, pricing ya catalogue review ke liye pooch sakte hain.\n\nAI Shoot tab me dummy photo upload karke naya fashion shoot generate karein. Pehli baar use karne se pehle Settings me Gemini API key save karein.");
+    loadSettings();
+    setKeyStatus();
+    renderProductOptions();
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     document.getElementById("logoPick").disabled = true;
@@ -4628,6 +5614,7 @@ body.preview .stage{background:var(--bg)}
   if (window.__GB_THREE_READY__) bootParticles(window.__GB_THREE_READY__);
   document.addEventListener("gb:three", function () { bootParticles(window.__GB_THREE_READY__); });
   bootTilt();
+  initAIStudio();
   boot();
 })();
 </script>
