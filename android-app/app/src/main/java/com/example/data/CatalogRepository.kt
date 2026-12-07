@@ -103,6 +103,8 @@ class CatalogRepository(private val context: Context) {
   companion object {
     const val CATALOG_URL =
       "https://gta778g.github.io/global-balika-catalogue/catalog-data.json"
+    const val SUPABASE_URL = "https://felfgibbnyfblbytluvm.supabase.co"
+    const val SUPABASE_ANON_KEY = "sb_publishable_-YXk9RxWRByOvqp3frH-2g_pWVC3x0k"
     private const val CACHE_FILE_NAME = "catalog_cache.json"
     private const val PREFS_NAME = "global_balika_prefs"
     private const val KEY_LAST_FETCHED = "last_fetched_millis"
@@ -191,23 +193,42 @@ class CatalogRepository(private val context: Context) {
       Result.failure(IllegalStateException("No network connection and no cached catalogue available."))
     }
 
-  private fun fetchFromNetwork(): CatalogLoadResult? {
+  private fun unwrapCatalogJson(body: String): String? {
+    val trimmed = body.trim()
+    if (trimmed.isEmpty()) return null
     return try {
-      val bustUrl = "$CATALOG_URL?v=${System.currentTimeMillis()}"
-      val request =
-        Request.Builder()
-          .url(bustUrl)
-          .cacheControl(CacheControl.FORCE_NETWORK)
-          .header("Cache-Control", "no-cache, no-store")
-          .header("Pragma", "no-cache")
-          .build()
+      val node = moshi.adapter(Any::class.java).fromJson(trimmed)
+      val map = node as? Map<*, *> ?: return trimmed
+      val data = map["data"]
+      when (data) {
+        is Map<*, *> -> moshi.adapter(Any::class.java).toJson(data)
+        is String -> data
+        null -> trimmed
+        else -> trimmed
+      }
+    } catch (_: Exception) {
+      trimmed
+    }
+  }
 
-      httpClient.newCall(request).execute().use { response ->
+  private fun fetchFromUrl(url: String, headers: Map<String, String> = emptyMap(), postBody: String? = null): CatalogLoadResult? {
+    return try {
+      val builder = Request.Builder()
+        .url(url)
+        .cacheControl(CacheControl.FORCE_NETWORK)
+        .header("Cache-Control", "no-cache, no-store")
+        .header("Pragma", "no-cache")
+      headers.forEach { (k, v) -> builder.header(k, v) }
+      if (postBody != null) {
+        builder.post(okhttp3.RequestBody.create(okhttp3.MediaType.parse("application/json"), postBody))
+      }
+      httpClient.newCall(builder.build()).execute().use { response ->
         if (!response.isSuccessful) return null
         val body = response.body?.string() ?: return null
-        val parsed = catalogAdapter.fromJson(body) ?: return null
+        val catalogJson = unwrapCatalogJson(body) ?: return null
+        val parsed = catalogAdapter.fromJson(catalogJson) ?: return null
         val now = System.currentTimeMillis()
-        saveToDiskCache(body, now)
+        saveToDiskCache(catalogJson, now)
         CatalogLoadResult(
           catalog = parsed,
           isOffline = false,
@@ -217,6 +238,23 @@ class CatalogRepository(private val context: Context) {
     } catch (_: Exception) {
       null
     }
+  }
+
+  private fun fetchFromNetwork(): CatalogLoadResult? {
+    // Prefer Supabase (real-time sync). Fall back to published GitHub JSON.
+    val supabase = fetchFromUrl(
+      url = "$SUPABASE_URL/rest/v1/rpc/gb_get_catalog",
+      headers = mapOf(
+        "apikey" to SUPABASE_ANON_KEY,
+        "Authorization" to "Bearer $SUPABASE_ANON_KEY",
+        "Content-Type" to "application/json",
+      ),
+      postBody = "{}",
+    )
+    if (supabase != null) return supabase
+
+    val bustUrl = "$CATALOG_URL?v=${System.currentTimeMillis()}"
+    return fetchFromUrl(bustUrl)
   }
 
   private fun saveToDiskCache(rawJson: String, timestampMillis: Long) {
