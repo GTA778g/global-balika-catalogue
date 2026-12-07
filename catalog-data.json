@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-05T13:18:25.879Z",
+  "generatedAt": "2026-12-07T05:58:52.702Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -41,6 +41,49 @@
     ]
   },
   "products": [
+    {
+      "id": "pmxcutv8pdgi3",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/1.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/2.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/3.webp"
+      ],
+      "colors": [
+        {
+          "name": "Mustard",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/color-0.webp"
+        },
+        {
+          "name": "Maroon",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/color-1.webp"
+        },
+        {
+          "name": "Blue",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/color-2.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxcutv8pdgi3/color-2.webp"
+        }
+      ],
+      "name": "GB-11114 3PC",
+      "price": "1095",
+      "fabric": "Cotton",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1796622803305,
+      "isNew": true
+    },
     {
       "id": "pmxa588z73ckg",
       "close": "https://gb-photos.global-balika.workers.dev/pmxa588z73ckg/close.webp",
