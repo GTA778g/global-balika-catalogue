@@ -5038,15 +5038,8 @@ body.preview .stage{background:var(--bg)}
       } catch (e) {}
       refresh();
       if (!v) { toast("Sync key clear ho gayi"); return; }
-      // Pull the cloud draft first so this device does not overwrite a newer draft.
-      loadCloudNow(true).then(function (ok) {
-        if (ok) {
-          setStatus("Cloud sync: key save + cloud draft load ho gaya ✓", "#6a8f5a");
-          toast("Sync key save ho gayi, cloud draft load ho gaya");
-        } else {
-          setStatus("Cloud sync: key save hui, lekin cloud load nahi hua. 'Cloud se load' try karein.", "#b45b4d");
-        }
-      });
+      setStatus("Cloud sync: key saved. Ab 'Cloud se load' (cloud data is device par) ya 'Cloud me save' (local data cloud par) choose karein.", "#6a8f5a");
+      toast("Sync key save ho gayi");
     });
     nowBtn.addEventListener("click", function () {
       if (!cloudSyncKey()) { toast("Pehle sync key daalein"); return; }
