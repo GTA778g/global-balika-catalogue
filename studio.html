@@ -988,6 +988,18 @@ body.preview .stage{background:var(--bg)}
         </section>
 
         <section class="sect">
+          <h2>Cloud sync (Supabase)</h2>
+          <p class="hint">Studio data ab Supabase me bhi save ho sakta hai, taaki dusre browser/device me bhi wahi draft mile. Local save fast rahega; cloud sync background me hoga. Publish par hi customer website/app update hota hai.</p>
+          <label class="f"><span>Editor sync key</span><input id="cloudSyncKey" type="password" placeholder="Sync key daalein" autocomplete="off"></label>
+          <div class="row2">
+            <button class="btn" id="cloudSyncSaveKey" type="button">Save key</button>
+            <button class="btn" id="cloudSyncNow" type="button">Cloud me save</button>
+          </div>
+          <button class="btn" id="cloudSyncLoad" type="button" style="width:100%;margin-top:.5rem">Cloud se load</button>
+          <p class="hint" id="cloudSyncStatus" style="margin-top:.55rem">Cloud sync: key set nahi hai.</p>
+        </section>
+
+        <section class="sect">
           <h2>Apni website (free)</h2>
           <p class="hint">Catalogue ko free GitHub Pages par website bana dein. Baad me jab bhi products badlein, sirf <b>Publish / update</b> dabayein — link wahi rahega.</p>
           <label class="f"><span>GitHub username</span><input id="ghOwner" placeholder="jaise: globalbalika" autocomplete="username"></label>
@@ -1727,6 +1739,63 @@ body.preview .stage{background:var(--bg)}
       });
     });
   }
+  var CLOUD = {
+    url: "https://felfgibbnyfblbytluvm.supabase.co",
+    anon: "sb_publishable_-YXk9RxWRByOvqp3frH-2g_pWVC3x0k",
+    keyLS: "gb-studio-sync-key-v1",
+    stampLS: "gb-studio-cloud-stamp-v1"
+  };
+  function cloudSyncKey() {
+    try { return String(localStorage.getItem(CLOUD.keyLS) || "").trim(); } catch (e) { return ""; }
+  }
+  function cloudHeaders() {
+    return {
+      "Content-Type": "application/json",
+      "apikey": CLOUD.anon,
+      "Authorization": "Bearer " + CLOUD.anon
+    };
+  }
+  function cloudRpc(name, body) {
+    return fetch(CLOUD.url + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: cloudHeaders(),
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d; try { d = JSON.parse(t); } catch (e) { d = null; }
+        if (!r.ok) throw new Error((d && (d.message || d.error_description || d.error)) || ("Cloud " + name + " failed (" + r.status + ")"));
+        return d;
+      });
+    });
+  }
+  function cloudGetPublished() {
+    return cloudRpc("gb_get_catalog", {});
+  }
+  function cloudGetDraft() {
+    var secret = cloudSyncKey();
+    if (!secret) return Promise.reject(new Error("Sync key not set"));
+    return cloudRpc("gb_get_draft", { editor_secret: secret });
+  }
+  function cloudSaveDraft(payload) {
+    var secret = cloudSyncKey();
+    if (!secret) return Promise.reject(new Error("Sync key not set"));
+    return cloudRpc("gb_save_draft", { payload: payload, editor_secret: secret });
+  }
+  function cloudPublishCatalog(payload) {
+    var secret = cloudSyncKey();
+    if (!secret) return Promise.reject(new Error("Sync key not set"));
+    return cloudRpc("gb_publish_catalog", { payload: payload, editor_secret: secret });
+  }
+  function cloudStamp() {
+    try { return String(localStorage.getItem(CLOUD.stampLS) || ""); } catch (e) { return ""; }
+  }
+  function setCloudStamp(v) {
+    try { localStorage.setItem(CLOUD.stampLS, String(v || "")); } catch (e) {}
+  }
+  function catalogFingerprint(obj) {
+    try { return JSON.stringify(obj || {}); } catch (e) { return ""; }
+  }
+
   function loadState() {
     return idbGet().catch(function () {
       try {
@@ -1796,6 +1865,31 @@ body.preview .stage{background:var(--bg)}
     return { meta: meta, products: products, upcoming: upcoming };
   }
 
+  var cloudSaveTimer = 0;
+  var cloudSaveChain = Promise.resolve();
+  var cloudSaveQueued = false;
+  function scheduleCloudSave() {
+    if (!cloudSyncKey()) return;
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(function () {
+      cloudSaveChain = cloudSaveChain.then(function () {
+        var payload = JSON.parse(JSON.stringify(state));
+        payload.generatedAt = new Date().toISOString();
+        payload.app = "global-balika-catalogue";
+        payload.version = 1;
+        return cloudSaveDraft(payload).then(function (res) {
+          var stamp = (res && res.updated_at) ? String(res.updated_at) : "";
+          if (stamp) setCloudStamp(stamp);
+          cloudSaveQueued = false;
+          setSave("Saved + cloud", "");
+        }).catch(function (err) {
+          cloudSaveQueued = false;
+          setSave("Saved (cloud pending)", "is-err");
+          console.warn("Cloud save failed", err);
+        });
+      });
+    }, 1800);
+  }
   function persist() {
     var snapshot = state;
     setSave("Saving", "is-busy");
@@ -1803,11 +1897,15 @@ body.preview .stage{background:var(--bg)}
       return idbSet(snapshot).then(function () {
         setSave("Saved", "");
         recordSaved(snapshot);
+        cloudSaveQueued = true;
+        scheduleCloudSave();
       }).catch(function () {
         try {
           localStorage.setItem(LS_KEY, JSON.stringify(snapshot));
           setSave("Saved", "");
           recordSaved(snapshot);
+          cloudSaveQueued = true;
+          scheduleCloudSave();
         } catch (e) {
           setSave("Storage full", "is-err");
           toast("Storage full — download a backup and remove old photos");
@@ -4181,6 +4279,15 @@ body.preview .stage{background:var(--bg)}
     window.addEventListener("resize", function () {
       if (document.documentElement.scrollHeight <= window.innerHeight + 100) more();
     });
+    window.__GB_RENDER_ALL__ = function () {
+      var all = window.__GB_PRODUCTS__ || [];
+      var first = Math.min(24, all.length);
+      grid.innerHTML = all.slice(0, first).map(function (p, i) { return card(p, i); }).join("");
+      window.__GB_RENDERED__ = first;
+      var ev;
+      try { ev = new CustomEvent("gb:cards"); } catch (err) { ev = document.createEvent("Event"); ev.initEvent("gb:cards", true, true); }
+      document.dispatchEvent(ev);
+    };
   }
 
   function publicProductForExport(p) {
@@ -4440,6 +4547,61 @@ body.preview .stage{background:var(--bg)}
       .catch(function () {});
   }
 
+  function bootLiveSync() {
+    var SUPABASE_URL = "https://felfgibbnyfblbytluvm.supabase.co";
+    var SUPABASE_ANON = "sb_publishable_-YXk9RxWRByOvqp3frH-2g_pWVC3x0k";
+    function stable(v) {
+      if (v === null || v === undefined) return "null";
+      if (typeof v !== "object") return JSON.stringify(v);
+      if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+      return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+    }
+    function load() {
+      fetch(SUPABASE_URL + "/rest/v1/rpc/gb_get_catalog", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON,
+          "Authorization": "Bearer " + SUPABASE_ANON
+        },
+        body: "{}",
+        cache: "no-store"
+      }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (res) {
+        var data = res && res.data;
+        if (!data || !Array.isArray(data.products) || !data.products.length) return;
+        var meta = data.meta || {};
+        var remoteTeam = Array.isArray(meta.team) ? meta.team : [];
+        var current = window.__GB__ || {};
+        var currentLogo = typeof current.logo === "string" ? current.logo : "";
+        var same = stable(data.products) === stable(window.__GB_PRODUCTS__ || []) &&
+          stable(remoteTeam) === stable(window.__GB_TEAM__ || []) &&
+          stable(meta.logo || "") === stable(currentLogo);
+        if (same) return;
+        window.__GB_PRODUCTS__ = data.products;
+        if (remoteTeam.length) window.__GB_TEAM__ = remoteTeam;
+        window.__GB__ = {
+          brand: meta.brand || current.brand || "Global Balika",
+          tagline: meta.tagline || "",
+          whatsapp: meta.whatsapp || "",
+          logoOn: meta.logoOn !== false,
+          logoSize: meta.logoSize || "md",
+          logo: typeof meta.logo === "string" ? meta.logo : currentLogo,
+          key: current.key || "global-balika"
+        };
+        var h1 = document.querySelector("#catHead h1");
+        if (h1 && meta.brand) h1.textContent = meta.brand;
+        var logoImg = document.querySelector("#catHead .cat-logo img");
+        if (logoImg && meta.logo) logoImg.src = meta.logo;
+        if (meta.theme) document.documentElement.setAttribute("data-theme", meta.theme);
+        if (window.__GB_RENDER_ALL__) window.__GB_RENDER_ALL__();
+      }).catch(function () {});
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
+    else setTimeout(load, 0);
+  }
+
   function buildCatalogHTML(useAssets) {
     ASSET_MODE = !!useAssets;
     var liveGrid = document.getElementById("grid");
@@ -4543,7 +4705,8 @@ body.preview .stage{background:var(--bg)}
       "(" + bootCart.toString() + ")();" +
       "(" + bootFilters.toString() + ")();" +
       "(" + bootTilt.toString() + ")();" +
-      "(" + bootAppLink.toString() + ")();";
+      "(" + bootAppLink.toString() + ")();" +
+      "(" + bootLiveSync.toString() + ")();";
 
     var html = '<!DOCTYPE html>\n<html lang="' + (meta.lang === "hindi" ? "hi" : "en") + '" data-theme="' + esc(meta.theme) + '" data-lang="' + esc(meta.lang || "hinglish") + '">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
@@ -4835,12 +4998,80 @@ body.preview .stage{background:var(--bg)}
       await ghPublishFiles(c, branch, files, "Update catalogue + app data " + new Date().toISOString());
       var url = ghShowLink(c.owner, c.repo);
       ghMsg("Published! Website + app data live: " + url + " (" + assets.length + " photos)");
+      if (cloudSyncKey()) {
+        try {
+          await cloudPublishCatalog(JSON.parse(appData));
+          ghMsg("Supabase published data bhi update ho gaya — website/app turant fresh data padhenge.");
+        } catch (cloudErr) {
+          ghMsg("GitHub publish ho gaya, lekin Supabase publish fail: " + ((cloudErr && cloudErr.message) || cloudErr), true);
+        }
+      }
     } catch (e) {
       ghMsg("Publish nahi hua: " + ((e && e.message) || e), true);
     }
   }
   document.getElementById("ghSetup").addEventListener("click", ghSetup);
   document.getElementById("ghPublish").addEventListener("click", ghPublish);
+
+  (function initCloudSyncUI() {
+    var keyInput = document.getElementById("cloudSyncKey");
+    var status = document.getElementById("cloudSyncStatus");
+    var saveBtn = document.getElementById("cloudSyncSaveKey");
+    var nowBtn = document.getElementById("cloudSyncNow");
+    var loadBtn = document.getElementById("cloudSyncLoad");
+    if (!keyInput || !status || !saveBtn || !nowBtn || !loadBtn) return;
+    function setStatus(msg, color) {
+      status.textContent = msg;
+      status.style.color = color || "";
+    }
+    function refresh() {
+      var has = !!cloudSyncKey();
+      keyInput.value = cloudSyncKey();
+      setStatus(has ? "Cloud sync: key saved. Is device se draft save/load on hai." : "Cloud sync: key set nahi hai. Data sirf is browser me rahega.", has ? "#6a8f5a" : "");
+    }
+    refresh();
+    saveBtn.addEventListener("click", function () {
+      var v = String(keyInput.value || "").trim();
+      try {
+        if (v) localStorage.setItem(CLOUD.keyLS, v);
+        else localStorage.removeItem(CLOUD.keyLS);
+      } catch (e) {}
+      refresh();
+      if (!v) { toast("Sync key clear ho gayi"); return; }
+      // Pull the cloud draft first so this device does not overwrite a newer draft.
+      loadCloudNow(true).then(function (ok) {
+        if (ok) {
+          setStatus("Cloud sync: key save + cloud draft load ho gaya ✓", "#6a8f5a");
+          toast("Sync key save ho gayi, cloud draft load ho gaya");
+        } else {
+          setStatus("Cloud sync: key save hui, lekin cloud load nahi hua. 'Cloud se load' try karein.", "#b45b4d");
+        }
+      });
+    });
+    nowBtn.addEventListener("click", function () {
+      if (!cloudSyncKey()) { toast("Pehle sync key daalein"); return; }
+      setStatus("Cloud sync: draft save ho raha hai…");
+      var payload = JSON.parse(JSON.stringify(state));
+      payload.generatedAt = new Date().toISOString();
+      payload.app = "global-balika-catalogue";
+      payload.version = 1;
+      cloudSaveDraft(payload).then(function (res) {
+        if (res && res.updated_at) setCloudStamp(String(res.updated_at));
+        setStatus("Cloud sync: draft save ho gaya ✓ " + new Date().toLocaleString(), "#6a8f5a");
+        toast("Cloud draft save ho gaya");
+      }).catch(function (err) {
+        setStatus("Cloud sync error: " + ((err && err.message) || err), "#b45b4d");
+      });
+    });
+    loadBtn.addEventListener("click", function () {
+      loadCloudNow(true).then(function (ok) {
+        if (ok) {
+          setStatus("Cloud sync: cloud draft load ho gaya ✓ " + new Date().toLocaleString(), "#6a8f5a");
+          toast("Cloud se load ho gaya");
+        }
+      });
+    });
+  })();
 
   document.getElementById("backupBtn").addEventListener("click", function () {
     download(slug(state.meta.brand) + "-backup.json", new Blob([JSON.stringify({ version: 1, savedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" }));
@@ -5584,29 +5815,121 @@ body.preview .stage{background:var(--bg)}
   }
 
   /* ---------------- boot ---------------- */
+  function hasMeaningfulCatalog(data) {
+    if (!data || typeof data !== "object") return false;
+    var products = Array.isArray(data.products) ? data.products : [];
+    if (products.length > 1) return true;
+    if (products.length === 1) {
+      var p = products[0] || {};
+      return !!(p.name || p.price || p.fabric || p.close || p.full || (p.extra && p.extra.length) || (p.colors && p.colors.length));
+    }
+    return false;
+  }
+  function applyLoadedState(data, sourceLabel) {
+    state = normalize(data);
+    if (!state.products.length) state.products = [newProduct()];
+    ui.open = {};
+    ui.open[state.products[0].id] = true;
+    saveHistory = [{ v: historyVersion, snap: cloneState(state) }];
+    redoStack = [];
+    updateHistoryButtons();
+    renderAll();
+    setSave("Saved", "");
+    if (sourceLabel) toast(sourceLabel);
+  }
+  function cacheStateLocally() {
+    idbSet(state).catch(function () { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} });
+  }
+  function cloudSnapshotFingerprint(data) {
+    if (!data || typeof data !== "object") return "";
+    return catalogFingerprint({ meta: data.meta || {}, products: data.products || [], upcoming: data.upcoming || [] });
+  }
+  function localCatalogFingerprint() {
+    return catalogFingerprint({ meta: state.meta, products: state.products, upcoming: state.upcoming });
+  }
+  function applyCloudData(remote, stamp, sourceLabel) {
+    applyLoadedState(remote, sourceLabel);
+    if (stamp) setCloudStamp(stamp);
+    cacheStateLocally();
+  }
+  function syncFromCloudBackground(localHadData) {
+    var hasKey = !!cloudSyncKey();
+    var loader = hasKey ? cloudGetDraft() : cloudGetPublished();
+    loader.then(function (res) {
+      var remote = res && res.data;
+      var stamp = (res && res.updated_at) ? String(res.updated_at) : "";
+      if (!hasMeaningfulCatalog(remote)) {
+        if (hasKey && localHadData) scheduleCloudSave();
+        return;
+      }
+      if (cloudSnapshotFingerprint(remote) === localCatalogFingerprint()) {
+        if (hasKey && stamp) setCloudStamp(stamp);
+        return;
+      }
+      // Fresh device / empty local: load cloud automatically.
+      if (!localHadData) {
+        applyCloudData(remote, stamp, "Cloud se latest catalogue aa gaya");
+        return;
+      }
+      if (!hasKey) return;
+      var localStamp = cloudStamp();
+      if (!localStamp) {
+        // First time this browser is syncing. Do not overwrite local work silently.
+        var status = document.getElementById("cloudSyncStatus");
+        if (status) {
+          status.textContent = "Cloud sync: cloud par data available hai. 'Cloud se load' dabayein.";
+          status.style.color = "";
+        }
+        return;
+      }
+      // Both synced before: if cloud changed on another device, apply cloud.
+      if (stamp && stamp !== localStamp) {
+        applyCloudData(remote, stamp, "Cloud se latest catalogue aa gaya");
+      }
+    }).catch(function (err) {
+      console.warn("Cloud load failed", err);
+      var status = document.getElementById("cloudSyncStatus");
+      if (status && hasKey) {
+        status.textContent = "Cloud sync error: " + ((err && err.message) || err);
+        status.style.color = "#b45b4d";
+      }
+    });
+  }
+  function loadCloudNow(confirmReplace) {
+    var hasKey = !!cloudSyncKey();
+    var loader = hasKey ? cloudGetDraft() : cloudGetPublished();
+    if (confirmReplace) {
+      var ok = false;
+      try { ok = window.confirm("Cloud ka catalogue is browser me load karein? Is device ke local changes replace ho jayenge."); } catch (e) { ok = false; }
+      if (!ok) return Promise.resolve(false);
+    }
+    setSave("Cloud loading", "is-busy");
+    return loader.then(function (res) {
+      var remote = res && res.data;
+      var stamp = (res && res.updated_at) ? String(res.updated_at) : "";
+      if (!hasMeaningfulCatalog(remote)) throw new Error("Cloud par catalogue data nahi mila");
+      applyCloudData(remote, stamp, "Cloud se catalogue load ho gaya");
+      setSave("Saved", "");
+      return true;
+    }).catch(function (err) {
+      setSave("Saved", "");
+      toast("Cloud load fail: " + ((err && err.message) || err));
+      return false;
+    });
+  }
+
   function boot() {
     document.getElementById("logoPick").disabled = true;
     loadState().then(function (data) {
-      state = normalize(data);
-      if (!state.products.length) state.products = [newProduct()];
-      ui.open[state.products[0].id] = true;
-      saveHistory = [{ v: historyVersion, snap: cloneState(state) }];
-      redoStack = [];
-      updateHistoryButtons();
-      renderAll();
-      setSave("Saved", "");
+      var localHadData = hasMeaningfulCatalog(data);
+      applyLoadedState(data);
       document.getElementById("logoPick").disabled = false;
-      // keep save status honest after restoring a session
       if (data) { setSave("Saved", ""); }
+      syncFromCloudBackground(localHadData);
     }).catch(function () {
-      state = defaultState();
-      ui.open[state.products[0].id] = true;
-      saveHistory = [{ v: historyVersion, snap: cloneState(state) }];
-      redoStack = [];
-      updateHistoryButtons();
-      renderAll();
-      setSave("Saved", "");
+      applyLoadedState(defaultState());
       document.getElementById("logoPick").disabled = false;
+      syncFromCloudBackground(false);
     });
   }
 
