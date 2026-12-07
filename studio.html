@@ -4573,6 +4573,12 @@ body.preview .stage{background:var(--bg)}
         if (!data || !Array.isArray(data.products) || !data.products.length) return;
         var meta = data.meta || {};
         var remoteTeam = Array.isArray(meta.team) ? meta.team : [];
+        var remoteStamp = String(data.generatedAt || res.updated_at || "");
+        var localStamp = String(window.__GB_GENERATED_AT__ || "");
+        if (remoteStamp && localStamp) {
+          var rt = Date.parse(remoteStamp), lt = Date.parse(localStamp);
+          if (isFinite(rt) && isFinite(lt) && rt < lt) return;
+        }
         var current = window.__GB__ || {};
         var currentLogo = typeof current.logo === "string" ? current.logo : "";
         var same = stable(data.products) === stable(window.__GB_PRODUCTS__ || []) &&
@@ -4690,6 +4696,7 @@ body.preview .stage{background:var(--bg)}
       "window.__GB_TEAM__=" + inlineJSON(window.__GB_TEAM__ || []) + ";" +
       "window.__GB__=" + inlineJSON(window.__GB__ || {}) + ";" +
       "window.__GB_LANG__=" + inlineJSON(meta.lang || "hinglish") + ";" +
+      "window.__GB_GENERATED_AT__=" + inlineJSON(new Date().toISOString()) + ";" +
       "window.__GB_I18N__=" + inlineJSON(I18N[meta.lang] || I18N.hinglish) + ";" +
       "window.__GB_ICONS__=" + inlineJSON({ wa: WA_ICON, cart: CART_ICON }) + ";" +
       (useAssets ? "window.__GB_PRODUCTS__=" + inlineJSON(exportProducts) + ";window.__GB_RENDERED__=" + renderedCount + ";(" + bootLoadMore.toString() + ")();" : "") +
@@ -4977,6 +4984,11 @@ body.preview .stage{background:var(--bg)}
   }
   async function ghPublish() {
     var c = ghCreds(); if (!c) return;
+    if (!cloudSyncKey()) {
+      ghMsg("Publish se pehle Settings → Cloud sync me editor key save karein. Warna website/app purana Supabase data dikhayenge.", true);
+      toast("Pehle cloud sync key save karein");
+      return;
+    }
     try {
       var me = await ghAPI("/user", "GET", null, c.tok);
       if (me.status !== 200) {
