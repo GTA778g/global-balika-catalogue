@@ -722,6 +722,15 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
     window.addEventListener("resize", function () {
       if (document.documentElement.scrollHeight <= window.innerHeight + 100) more();
     });
+    window.__GB_RENDER_ALL__ = function () {
+      var all = window.__GB_PRODUCTS__ || [];
+      var first = Math.min(24, all.length);
+      grid.innerHTML = all.slice(0, first).map(function (p, i) { return card(p, i); }).join("");
+      window.__GB_RENDERED__ = first;
+      var ev;
+      try { ev = new CustomEvent("gb:cards"); } catch (err) { ev = document.createEvent("Event"); ev.initEvent("gb:cards", true, true); }
+      document.dispatchEvent(ev);
+    };
   })();window.__GB_MAKE_CARD__=(function productCardImage(o) {
     return new Promise(function (resolve) {
       var W = 1080, IMG_H = 1350, TXT_H = 390, H = IMG_H + TXT_H;
@@ -1873,6 +1882,60 @@ window.__GB_TEAM__=[{"name":"Aakash","number":"+91 78508 39212"},{"name":"Surend
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (info) { if (info) apply(info); })
       .catch(function () {});
-  })();</script>
+  })();
+(function bootLiveSync() {
+  var SUPABASE_URL = "https://felfgibbnyfblbytluvm.supabase.co";
+  var SUPABASE_ANON = "sb_publishable_-YXk9RxWRByOvqp3frH-2g_pWVC3x0k";
+  function stable(v) {
+    if (v === null || v === undefined) return "null";
+    if (typeof v !== "object") return JSON.stringify(v);
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    return "{" + Object.keys(v).sort().map(function (k) { return JSON.stringify(k) + ":" + stable(v[k]); }).join(",") + "}";
+  }
+  function load() {
+    fetch(SUPABASE_URL + "/rest/v1/rpc/gb_get_catalog", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON,
+        "Authorization": "Bearer " + SUPABASE_ANON
+      },
+      body: "{}",
+      cache: "no-store"
+    }).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (res) {
+      var data = res && res.data;
+      if (!data || !Array.isArray(data.products) || !data.products.length) return;
+      var meta = data.meta || {};
+      var remoteTeam = Array.isArray(meta.team) ? meta.team : [];
+      var current = window.__GB__ || {};
+      var currentLogo = typeof current.logo === "string" ? current.logo : "";
+      var same = stable(data.products) === stable(window.__GB_PRODUCTS__ || []) &&
+        stable(remoteTeam) === stable(window.__GB_TEAM__ || []) &&
+        stable(meta.logo || "") === stable(currentLogo);
+      if (same) return;
+      window.__GB_PRODUCTS__ = data.products;
+      if (remoteTeam.length) window.__GB_TEAM__ = remoteTeam;
+      window.__GB__ = {
+        brand: meta.brand || current.brand || "Global Balika",
+        tagline: meta.tagline || "",
+        whatsapp: meta.whatsapp || "",
+        logoOn: meta.logoOn !== false,
+        logoSize: meta.logoSize || "md",
+        logo: typeof meta.logo === "string" ? meta.logo : currentLogo,
+        key: current.key || "global-balika"
+      };
+      var h1 = document.querySelector("#catHead h1");
+      if (h1 && meta.brand) h1.textContent = meta.brand;
+      var logoImg = document.querySelector("#catHead .cat-logo img");
+      if (logoImg && meta.logo) logoImg.src = meta.logo;
+      if (meta.theme) document.documentElement.setAttribute("data-theme", meta.theme);
+      if (window.__GB_RENDER_ALL__) window.__GB_RENDER_ALL__();
+    }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
+  else setTimeout(load, 0);
+})();</script>
 </body>
 </html>
