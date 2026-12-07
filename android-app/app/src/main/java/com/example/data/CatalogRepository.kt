@@ -19,7 +19,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
 import java.lang.reflect.Type
@@ -219,7 +221,7 @@ class CatalogRepository(private val context: Context) {
         .header("Pragma", "no-cache")
       headers.forEach { (k, v) -> builder.header(k, v) }
       if (postBody != null) {
-        builder.post(okhttp3.RequestBody.create(okhttp3.MediaType.parse("application/json"), postBody))
+        builder.post(postBody.toRequestBody("application/json".toMediaType()))
       }
       httpClient.newCall(builder.build()).execute().use { response ->
         if (!response.isSuccessful) return null
