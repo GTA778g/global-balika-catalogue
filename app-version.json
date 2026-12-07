@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.5.1",
+  "versionCode": 8,
+  "versionName": "1.5.2",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "7b30c7a9e8f5c179daffbe78a147a4cd32ed64773aecb10162651ce2a60339ca",
-  "changelog": "fix(android): remove product card animations, keep cart and share improvements"
+  "sha256": "a809be2998f39a3a4937c90c304896786cfc44b5140da8cb391c36bef8ff8b55",
+  "changelog": "fix(android): use non-deprecated OkHttp media type extensions"
 }
