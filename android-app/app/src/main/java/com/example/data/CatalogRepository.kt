@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONObject
 import java.io.File
 import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
@@ -197,13 +198,11 @@ class CatalogRepository(private val context: Context) {
     val trimmed = body.trim()
     if (trimmed.isEmpty()) return null
     return try {
-      val node = moshi.adapter(Any::class.java).fromJson(trimmed)
-      val map = node as? Map<*, *> ?: return trimmed
-      val data = map["data"]
-      when (data) {
-        is Map<*, *> -> moshi.adapter(Any::class.java).toJson(data)
+      val root = JSONObject(trimmed)
+      if (!root.has("data")) return trimmed
+      when (val data = root.opt("data")) {
+        is JSONObject -> data.toString()
         is String -> data
-        null -> trimmed
         else -> trimmed
       }
     } catch (_: Exception) {
