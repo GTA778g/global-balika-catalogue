@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-12T08:44:41.996Z",
+  "generatedAt": "2026-12-15T12:35:21.311Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -33,7 +33,9 @@
     ],
     "customFabrics": [
       "Jamdani",
-      "Denim"
+      "Denim",
+      "Top - Topdyed patola\nBottom- bambarg sil",
+      "Topdyed patola"
     ],
     "customSizes": [
       "38 - 46"
@@ -44,6 +46,30 @@
     ]
   },
   "products": [
+    {
+      "id": "pmxoohhnijsv0",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxoohhnijsv0/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxoohhnijsv0/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxoohhnijsv0/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxoohhnijsv0/color-0.webp"
+        }
+      ],
+      "name": "GB 11162 FS",
+      "price": "2895",
+      "fabric": "Topdyed patola",
+      "sizes": "40 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797337742238,
+      "isNew": true
+    },
     {
       "id": "pmxk61o1odwmt",
       "close": "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/close.webp",
@@ -212,7 +238,7 @@
         "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/1.webp"
       ],
       "colors": [],
-      "name": "",
+      "name": "GB 10492 FS",
       "price": "2175",
       "fabric": "Chinnon",
       "sizes": "38 - 44",
