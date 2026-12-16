@@ -1,11 +1,11 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-16T11:36:57.893Z",
+  "generatedAt": "2026-12-16T12:50:23.659Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
-    "whatsapp": "",
+    "whatsapp": "+91 78508 39212",
     "theme": "sand",
     "font": "minimal",
     "scale": 115,
@@ -46,6 +46,52 @@
     ]
   },
   "products": [
+    {
+      "id": "pmxq421lvs8iv",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/1.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/2.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/3.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/4.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/5.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/6.webp"
+      ],
+      "colors": [
+        {
+          "name": "Beige",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/color-0.webp"
+        },
+        {
+          "name": "Red",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/color-1.webp"
+        },
+        {
+          "name": "Blue",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/color-2.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/color-2.webp"
+        }
+      ],
+      "name": "GB-11169 3PM",
+      "price": "2195",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797424361635,
+      "isNew": true
+    },
     {
       "id": "pmxq1vu7s469g",
       "close": "https://gb-photos.global-balika.workers.dev/pmxq1vu7s469g/close.webp",
@@ -104,7 +150,29 @@
         "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/2.webp",
         "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/3.webp"
       ],
-      "colors": [],
+      "colors": [
+        {
+          "name": "Beige",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/color-0.webp"
+        },
+        {
+          "name": "Brown",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/color-1.webp"
+        },
+        {
+          "name": "Wine",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/color-2.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk61o1odwmt/color-2.webp"
+        }
+      ],
       "name": "GB 11165 3PM",
       "price": "1795",
       "fabric": "Russian Silk",
@@ -261,7 +329,22 @@
         "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/0.webp",
         "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/1.webp"
       ],
-      "colors": [],
+      "colors": [
+        {
+          "name": "Yellow",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/color-0.webp"
+        },
+        {
+          "name": "Rani",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk5l4h9l6ey/color-1.webp"
+        }
+      ],
       "name": "GB 10492 FS",
       "price": "2175",
       "fabric": "Chinnon",
@@ -280,7 +363,22 @@
         "https://gb-photos.global-balika.workers.dev/pmxk5ikljhwnu/0.webp",
         "https://gb-photos.global-balika.workers.dev/pmxk5ikljhwnu/1.webp"
       ],
-      "colors": [],
+      "colors": [
+        {
+          "name": "Blue",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk5ikljhwnu/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk5ikljhwnu/color-0.webp"
+        },
+        {
+          "name": "Red",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk5ikljhwnu/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk5ikljhwnu/color-1.webp"
+        }
+      ],
       "name": "",
       "price": "1695",
       "fabric": "Gajji Silk",
@@ -296,7 +394,15 @@
       "close": "https://gb-photos.global-balika.workers.dev/pmxk5e0d7h562/close.webp",
       "full": "https://gb-photos.global-balika.workers.dev/pmxk5e0d7h562/full.webp",
       "extra": [],
-      "colors": [],
+      "colors": [
+        {
+          "name": "Black",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxk5e0d7h562/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxk5e0d7h562/color-0.webp"
+        }
+      ],
       "name": "GB 10732 FS",
       "price": "2295",
       "fabric": "Crepe",
@@ -2675,6 +2781,13 @@
     }
   ],
   "upcoming": [
+    {
+      "id": "pmxq47nushuoa",
+      "name": "Coming soon..",
+      "photos": [
+        "https://gb-photos.global-balika.workers.dev/pmxq47nushuoa/up-0.webp"
+      ]
+    },
     {
       "id": "up17960315678251",
       "name": "Coming soon..",
