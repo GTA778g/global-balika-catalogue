@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-15T12:35:21.311Z",
+  "generatedAt": "2026-12-16T11:36:57.893Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -46,6 +46,30 @@
     ]
   },
   "products": [
+    {
+      "id": "pmxq1vu7s469g",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxq1vu7s469g/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxq1vu7s469g/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Coffee",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxq1vu7s469g/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxq1vu7s469g/color-0.webp"
+        }
+      ],
+      "name": "GB 10544 SH",
+      "price": "2095",
+      "fabric": "Chinnon",
+      "sizes": "40 - 46",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797420712888,
+      "isNew": true
+    },
     {
       "id": "pmxoohhnijsv0",
       "close": "https://gb-photos.global-balika.workers.dev/pmxoohhnijsv0/close.webp",
