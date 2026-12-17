@@ -22,6 +22,7 @@ import com.example.ui.theme.CatalogThemeStyle
 import com.example.ui.theme.paletteFor
 import com.example.update.ApkDownloadProgress
 import com.example.update.AppUpdateManager
+import com.example.update.CatalogAlerts
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -79,6 +80,7 @@ data class CatalogUiState(
   val cartShareBatchIndex: Int = 0,
   val toastMessage: String? = null,
   val updatePrompt: UpdatePromptState = UpdatePromptState(),
+  val favoriteIds: Set<String> = emptySet(),
 ) {
   val activeLanguage: AppLanguage
     get() = languageOverride ?: AppLanguage.fromMeta(meta.effectiveLangRaw())
@@ -130,6 +132,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
   private val cartShareBatchIndexFlow = MutableStateFlow(0)
   private val toastFlow = MutableStateFlow<String?>(null)
   private val updatePromptFlow = MutableStateFlow(UpdatePromptState())
+  private val favoriteIdsFlow = MutableStateFlow(repository.loadFavoriteIds())
 
   val uiState: StateFlow<CatalogUiState> =
     combine(
@@ -147,6 +150,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
       cartShareBatchIndexFlow,
       toastFlow,
       updatePromptFlow,
+      favoriteIdsFlow,
     ) { values ->
       val catalog = values[0] as CatalogResponse
       val isInitialLoading = values[1] as Boolean
@@ -162,6 +166,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
       val batchIndex = values[11] as Int
       val toast = values[12] as String?
       val updatePrompt = values[13] as UpdatePromptState
+      val favoriteIds = values[14] as Set<String>
 
       val fabrics =
         (catalog.products.map { it.cleanFabric() } + catalog.meta.customFabrics.map { it.trim() })
@@ -207,6 +212,7 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
         cartShareBatchIndex = batchIndex,
         toastMessage = toast,
         updatePrompt = updatePrompt,
+        favoriteIds = favoriteIds,
       )
     }.stateIn(
       scope = viewModelScope,
@@ -344,6 +350,13 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
           lastUpdatedMillisFlow.value = loaded.lastFetchedAtMillis
           errorFlow.value = null
           selectedSalesmanFlow.value = resolveDefaultSalesman(loaded.catalog.meta)
+          runCatching {
+            CatalogAlerts.checkAndNotify(
+              context = getApplication(),
+              repository = repository,
+              products = loaded.catalog.products,
+            )
+          }
         },
         onFailure = { err ->
           if (catalogFlow.value.products.isEmpty()) {
@@ -396,6 +409,21 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
 
   fun getProductById(productId: String): CatalogProduct? {
     return catalogFlow.value.products.firstOrNull { it.id == productId }
+  }
+
+  fun isFavorite(productId: String): Boolean = favoriteIdsFlow.value.contains(productId)
+
+  fun toggleFavorite(productId: String) {
+    val next = favoriteIdsFlow.value.toMutableSet()
+    val added = if (next.contains(productId)) { next.remove(productId); false } else { next.add(productId); true }
+    favoriteIdsFlow.value = next
+    repository.saveFavoriteIds(next)
+    toastFlow.value = if (added) "Saved to favorites" else "Removed from favorites"
+  }
+
+  fun favoriteProducts(): List<CatalogProduct> {
+    val ids = favoriteIdsFlow.value
+    return catalogFlow.value.products.filter { ids.contains(it.id) }
   }
 
   fun addToCart(product: CatalogProduct, color: ProductColor?, setsToAdd: Int) {

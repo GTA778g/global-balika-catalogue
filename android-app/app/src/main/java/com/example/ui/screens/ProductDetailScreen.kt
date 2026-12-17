@@ -51,6 +51,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.Collections
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Badge
@@ -113,11 +115,13 @@ fun ProductDetailScreen(
   layout: CatalogLayoutConfig = CatalogLayoutConfig(),
   totalCartSets: Int,
   isPreparingShare: Boolean,
+  isFavorite: Boolean = false,
   strings: AppStrings,
   onBack: () -> Unit,
   onAddToCart: (CatalogProduct, ProductColor?, Int) -> Unit,
   onShareLook: (CatalogProduct, ProductColor?) -> Unit,
   onOpenCart: () -> Unit,
+  onToggleFavorite: () -> Unit = {},
 ) {
   if (product == null) {
     Scaffold(
@@ -252,6 +256,16 @@ fun ProductDetailScreen(
           }
         },
         actions = {
+          IconButton(
+            onClick = onToggleFavorite,
+            modifier = Modifier.testTag("detail_favorite_button"),
+          ) {
+            Icon(
+              imageVector = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+              contentDescription = "Favorite",
+              tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+          }
           IconButton(
             onClick = { onShareLook(product, selectedColor) },
             enabled = !isPreparingShare,
@@ -543,12 +557,32 @@ fun ProductDetailScreen(
             )
             if (layout.showPrice) {
               Spacer(modifier = Modifier.width(12.dp))
-              Text(
-                text = product.formattedPrice(),
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-              )
+              Column(horizontalAlignment = Alignment.End) {
+                Text(
+                  text = product.formattedPrice(),
+                  style = MaterialTheme.typography.headlineSmall,
+                  color = MaterialTheme.colorScheme.primary,
+                  fontWeight = FontWeight.Bold,
+                )
+                val mrp = product.formattedMrp()
+                val disc = product.discountPercent()
+                if (mrp.isNotBlank() && disc > 0) {
+                  Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                      text = mrp,
+                      style = MaterialTheme.typography.labelMedium,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
+                    )
+                    Text(
+                      text = "$disc% OFF",
+                      style = MaterialTheme.typography.labelMedium,
+                      color = Color(0xFF2E7D32),
+                      fontWeight = FontWeight.Bold,
+                    )
+                  }
+                }
+              }
             }
           }
 

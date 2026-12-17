@@ -51,6 +51,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Refresh
@@ -132,6 +134,8 @@ fun HomeScreen(
   onSelectLanguage: (AppLanguage) -> Unit,
   onOpenProduct: (CatalogProduct) -> Unit,
   onOpenCart: () -> Unit,
+  onOpenFavorites: () -> Unit = {},
+  onToggleFavorite: (String) -> Unit = {},
   onStartAppUpdate: () -> Unit = {},
   onDismissUpdate: () -> Unit = {},
   onOpenUnknownAppsSettings: () -> Unit = {},
@@ -282,6 +286,28 @@ fun HomeScreen(
                 contentDescription = strings.refresh,
                 tint = MaterialTheme.colorScheme.primary,
               )
+            }
+
+            IconButton(
+              onClick = onOpenFavorites,
+              modifier = Modifier.testTag("header_favorites_button"),
+            ) {
+              BadgedBox(
+                badge = {
+                  if (state.favoriteIds.isNotEmpty()) {
+                    Badge(
+                      containerColor = MaterialTheme.colorScheme.secondary,
+                      contentColor = MaterialTheme.colorScheme.onSecondary,
+                    ) { Text(text = state.favoriteIds.size.toString()) }
+                  }
+                },
+              ) {
+                Icon(
+                  imageVector = if (state.favoriteIds.isNotEmpty()) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+                  contentDescription = "Favorites",
+                  tint = MaterialTheme.colorScheme.primary,
+                )
+              }
             }
 
             IconButton(
@@ -730,7 +756,9 @@ fun HomeScreen(
                           product = product,
                           layout = layout,
                           newBadgeText = strings.newBadge,
+                          isFavorite = state.favoriteIds.contains(product.id),
                           onClick = { onOpenProduct(product) },
+                          onToggleFavorite = { onToggleFavorite(product.id) },
                         )
                       }
                     }
@@ -896,7 +924,9 @@ private fun ProductGridCard(
   product: CatalogProduct,
   layout: CatalogLayoutConfig,
   newBadgeText: String,
+  isFavorite: Boolean = false,
   onClick: () -> Unit,
+  onToggleFavorite: () -> Unit = {},
 ) {
   val palette = LocalBrandPalette.current
   val visibleColors = remember(product.id, product.colors) { product.visibleColors() }
@@ -966,6 +996,26 @@ private fun ProductGridCard(
             )
           }
         }
+
+        Surface(
+          onClick = onToggleFavorite,
+          shape = CircleShape,
+          color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+          shadowElevation = 2.dp,
+          modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(8.dp)
+            .size(32.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+            Icon(
+              imageVector = if (isFavorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
+              contentDescription = "Favorite",
+              tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.size(18.dp),
+            )
+          }
+        }
       }
 
       Column(
@@ -987,12 +1037,30 @@ private fun ProductGridCard(
             verticalAlignment = Alignment.CenterVertically,
           ) {
             if (layout.showPrice) {
-              Text(
-                text = product.formattedPrice(),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-              )
+              Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                  text = product.formattedPrice(),
+                  style = MaterialTheme.typography.titleSmall,
+                  color = MaterialTheme.colorScheme.primary,
+                  fontWeight = FontWeight.Bold,
+                )
+                val mrp = product.formattedMrp()
+                val disc = product.discountPercent()
+                if (mrp.isNotBlank() && disc > 0) {
+                  Text(
+                    text = mrp,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
+                  )
+                  Text(
+                    text = "$disc% off",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF2E7D32),
+                    fontWeight = FontWeight.Bold,
+                  )
+                }
+              }
             } else {
               Spacer(modifier = Modifier.width(1.dp))
             }

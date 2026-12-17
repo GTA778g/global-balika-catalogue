@@ -114,6 +114,10 @@ class CatalogRepository(private val context: Context) {
     private const val KEY_CART_JSON = "cart_items_json"
     private const val KEY_SALESMAN_NAME = "last_salesman_name"
     private const val KEY_SALESMAN_NUMBER = "last_salesman_number"
+    private const val KEY_FAVORITE_IDS = "favorite_product_ids"
+    private const val KEY_SEEN_PRODUCT_IDS = "seen_product_ids_v1"
+    private const val KEY_SEEN_DISCOUNTS = "seen_product_discounts_v1"
+    private const val KEY_ALERTS_SEEDED = "catalog_alerts_seeded_v1"
 
     fun buildSafeMoshi(): Moshi {
       return Moshi.Builder()
@@ -321,4 +325,60 @@ class CatalogRepository(private val context: Context) {
       .putString(KEY_SALESMAN_NUMBER, number)
       .apply()
   }
+
+  fun loadFavoriteIds(): Set<String> {
+    return try {
+      val raw = prefs.getString(KEY_FAVORITE_IDS, null) ?: return emptySet()
+      val type = Types.newParameterizedType(List::class.java, String::class.java)
+      val adapter = moshi.adapter<List<String>>(type)
+      (adapter.fromJson(raw) ?: emptyList()).toSet()
+    } catch (_: Exception) {
+      emptySet()
+    }
+  }
+
+  fun saveFavoriteIds(ids: Set<String>) {
+    try {
+      val type = Types.newParameterizedType(List::class.java, String::class.java)
+      val adapter = moshi.adapter<List<String>>(type)
+      prefs.edit().putString(KEY_FAVORITE_IDS, adapter.toJson(ids.toList())).apply()
+    } catch (_: Exception) {
+    }
+  }
+
+  fun loadSeenProductIds(): Set<String> {
+    return prefs.getStringSet(KEY_SEEN_PRODUCT_IDS, emptySet())?.toSet() ?: emptySet()
+  }
+
+  fun saveSeenProductIds(ids: Set<String>) {
+    prefs.edit().putStringSet(KEY_SEEN_PRODUCT_IDS, ids).apply()
+  }
+
+  fun loadSeenDiscounts(): Map<String, Int> {
+    return try {
+      val raw = prefs.getString(KEY_SEEN_DISCOUNTS, null) ?: return emptyMap()
+      val type = Types.newParameterizedType(Map::class.java, String::class.java, Integer::class.java)
+      val adapter = moshi.adapter<Map<String, Int>>(type)
+      adapter.fromJson(raw) ?: emptyMap()
+    } catch (_: Exception) {
+      // Fallback: try simple json
+      try {
+        val raw = prefs.getString(KEY_SEEN_DISCOUNTS, null) ?: return emptyMap()
+        val obj = org.json.JSONObject(raw)
+        obj.keys().asSequence().associateWith { obj.optInt(it, 0) }
+      } catch (_: Exception) { emptyMap() }
+    }
+  }
+
+  fun saveSeenDiscounts(map: Map<String, Int>) {
+    try {
+      val obj = org.json.JSONObject()
+      map.forEach { (k, v) -> obj.put(k, v) }
+      prefs.edit().putString(KEY_SEEN_DISCOUNTS, obj.toString()).apply()
+    } catch (_: Exception) {
+    }
+  }
+
+  fun wasAlertsSeeded(): Boolean = prefs.getBoolean(KEY_ALERTS_SEEDED, false)
+  fun markAlertsSeeded() { prefs.edit().putBoolean(KEY_ALERTS_SEEDED, true).apply() }
 }

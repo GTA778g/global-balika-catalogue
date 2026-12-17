@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.5.2",
+  "versionCode": 9,
+  "versionName": "1.5.3",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "a809be2998f39a3a4937c90c304896786cfc44b5140da8cb391c36bef8ff8b55",
-  "changelog": "fix(android): use non-deprecated OkHttp media type extensions"
+  "sha256": "",
+  "changelog": "Favorites section, new-product/discount notifications, app-like website layout, discount/MRP support"
 }

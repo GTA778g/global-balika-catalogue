@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.i18n.stringsFor
 import com.example.ui.screens.CartScreen
+import com.example.ui.screens.FavoritesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ProductDetailScreen
 import com.example.ui.theme.GlobalBalikaTheme
@@ -29,6 +30,7 @@ object Routes {
   const val HOME = "home"
   const val PRODUCT_DETAIL = "product/{productId}"
   const val CART = "cart"
+  const val FAVORITES = "favorites"
 
   fun productDetail(productId: String): String {
     val encoded = URLEncoder.encode(productId, "UTF-8")
@@ -87,9 +89,9 @@ fun GlobalBalikaApp(viewModel: CatalogViewModel = viewModel()) {
           onOpenProduct = { product ->
             navController.navigate(Routes.productDetail(product.id))
           },
-          onOpenCart = {
-            navController.navigate(Routes.CART)
-          },
+          onOpenCart = { navController.navigate(Routes.CART) },
+          onOpenFavorites = { navController.navigate(Routes.FAVORITES) },
+          onToggleFavorite = viewModel::toggleFavorite,
           onStartAppUpdate = viewModel::startAppUpdate,
           onDismissUpdate = viewModel::dismissUpdatePrompt,
           onOpenUnknownAppsSettings = viewModel::openUnknownAppsSettings,
@@ -110,15 +112,15 @@ fun GlobalBalikaApp(viewModel: CatalogViewModel = viewModel()) {
           layout = state.meta.layout,
           totalCartSets = state.totalCartSets,
           isPreparingShare = state.isPreparingShare,
+          isFavorite = state.favoriteIds.contains(productId),
           strings = strings,
           onBack = { navController.popBackStack() },
           onAddToCart = viewModel::addToCart,
           onShareLook = { prod, color ->
             viewModel.shareProductCard(context, prod, color)
           },
-          onOpenCart = {
-            navController.navigate(Routes.CART)
-          },
+          onOpenCart = { navController.navigate(Routes.CART) },
+          onToggleFavorite = { viewModel.toggleFavorite(productId) },
         )
       }
 
@@ -134,6 +136,17 @@ fun GlobalBalikaApp(viewModel: CatalogViewModel = viewModel()) {
           onSharePhotoBatch = {
             viewModel.shareCurrentCartPhotoBatch(context)
           },
+        )
+      }
+
+      composable(Routes.FAVORITES) {
+        FavoritesScreen(
+          state = state,
+          strings = strings,
+          onBack = { navController.popBackStack() },
+          onOpenProduct = { product -> navController.navigate(Routes.productDetail(product.id)) },
+          onToggleFavorite = viewModel::toggleFavorite,
+          onOpenCart = { navController.navigate(Routes.CART) },
         )
       }
     }

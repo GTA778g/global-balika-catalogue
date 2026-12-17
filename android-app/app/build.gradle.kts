@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.globalbalika.gbctlg"
     minSdk = 24
     targetSdk = 36
-    versionCode = 8
-    versionName = "1.5.2"
+    versionCode = 9
+    versionName = "1.5.3"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -108,6 +108,7 @@ dependencies {
   // implementation(libs.androidx.room.runtime)
   implementation(libs.coil.compose)
   implementation(libs.converter.moshi)
+  implementation(libs.androidx.work.runtime.ktx)
   // implementation(libs.firebase.ai)
   // Uncomment to use Firestore:
   // implementation(libs.firebase.firestore)

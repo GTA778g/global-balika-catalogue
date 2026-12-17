@@ -141,6 +141,7 @@ data class CatalogProduct(
   val colors: List<ProductColor> = emptyList(),
   val name: String = "",
   val price: String = "",
+  val mrp: String = "",
   val fabric: String = "",
   val sizes: String = "",
   val side: String = "left",
@@ -165,6 +166,25 @@ data class CatalogProduct(
   fun numericPrice(): Int {
     val digits = price.filter { it.isDigit() }
     return digits.toIntOrNull() ?: 0
+  }
+
+  fun numericMrp(): Int {
+    val digits = mrp.filter { it.isDigit() }
+    return digits.toIntOrNull() ?: 0
+  }
+
+  fun discountPercent(): Int {
+    val p = numericPrice()
+    val m = numericMrp()
+    if (m <= 0 || p <= 0 || p >= m) return 0
+    return (((m - p) * 100f) / m).toInt()
+  }
+
+  fun formattedMrp(): String {
+    val num = numericMrp()
+    if (num <= 0) return ""
+    val formatter = NumberFormat.getNumberInstance(Locale("en", "IN"))
+    return "₹${formatter.format(num)}"
   }
 
   fun formattedPrice(): String {
