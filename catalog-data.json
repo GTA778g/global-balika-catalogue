@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-16T12:50:23.659Z",
+  "generatedAt": "2026-12-17T05:27:53.214Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -46,6 +46,54 @@
     ]
   },
   "products": [
+    {
+      "id": "pmxr48ayci58g",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxr48ayci58g/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxr48ayci58g/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Yellow",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxr48ayci58g/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxr48ayci58g/color-0.webp"
+        }
+      ],
+      "name": "GB 10594 3PM",
+      "price": "2095",
+      "fabric": "Crepe",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797485119865,
+      "isNew": true
+    },
+    {
+      "id": "pmxr45b6fqx8u",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxr45b6fqx8u/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxr45b6fqx8u/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Red",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxr45b6fqx8u/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxr45b6fqx8u/color-0.webp"
+        }
+      ],
+      "name": "GB 11195 3PM",
+      "price": "2095",
+      "fabric": "Russian Silk",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797484980183,
+      "isNew": true
+    },
     {
       "id": "pmxq421lvs8iv",
       "close": "https://gb-photos.global-balika.workers.dev/pmxq421lvs8iv/close.webp",
