@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.5.3",
-  "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "f44039faa190d710c905a38041da89a755c2129cdda84e24ab7752bf4d171608",
-  "changelog": "fix: restore website, fix update prompt loop + kotlin build error"
+  "versionCode": 10,
+  "versionName": "1.5.4",
+  "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/Global-Balika.apk",
+  "sha256": "3f2b16a2aa2b29ffafbb4c0ac8d5a26e4994d6f0568bd396d6394cae552e30f3",
+  "changelog": "fix: faster catalog alerts (15m) + Global-Balika.apk name"
 }
