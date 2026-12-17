@@ -64,7 +64,8 @@ jobs:
         id: meta
         run: |
           cp android-app/app/build/outputs/apk/debug/app-debug.apk app-debug.apk
-          SHA256=$(sha256sum app-debug.apk | awk '{print $1}')
+          cp app-debug.apk Global-Balika.apk
+          SHA256=$(sha256sum Global-Balika.apk | awk '{print $1}')
           VERSION_CODE=$(grep -E 'versionCode\s*=' android-app/app/build.gradle.kts | head -n1 | grep -oE '[0-9]+')
           VERSION_NAME=$(grep -E 'versionName\s*=' android-app/app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
           CHANGELOG=$(git log -1 --pretty=%s | tr '"' "'")
@@ -80,10 +81,11 @@ jobs:
           TAG="app-debug"
           NOTES="Version ${{ steps.meta.outputs.version_name }} (build ${{ steps.meta.outputs.version_code }}) - ${{ steps.meta.outputs.changelog }}"
           if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Global-Balika.apk --clobber
             gh release upload "$TAG" app-debug.apk --clobber
             gh release edit "$TAG" --title "Global Balika v${{ steps.meta.outputs.version_name }}" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" app-debug.apk --title "Global Balika v${{ steps.meta.outputs.version_name }}" --notes "$NOTES" --latest
+            gh release create "$TAG" Global-Balika.apk app-debug.apk --title "Global Balika v${{ steps.meta.outputs.version_name }}" --notes "$NOTES" --latest
           fi
 
       - name: Write app-version.json to repo root
@@ -92,12 +94,12 @@ jobs:
           {
             "versionCode": ${{ steps.meta.outputs.version_code }},
             "versionName": "${{ steps.meta.outputs.version_name }}",
-            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/app-debug/app-debug.apk",
+            "apkUrl": "https://github.com/${{ github.repository }}/releases/download/app-debug/Global-Balika.apk",
             "sha256": "${{ steps.meta.outputs.sha256 }}",
             "changelog": "${{ steps.meta.outputs.changelog }}"
           }
           EOF
-          rm -f app-debug.apk
+          rm -f app-debug.apk Global-Balika.apk
 
       - name: Commit app-version.json for GitHub Pages
         run: |

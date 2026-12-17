@@ -4,7 +4,9 @@ import android.content.Context
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -35,13 +37,25 @@ class CatalogAlertWorker(
       val constraints = Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
-      val req = PeriodicWorkRequestBuilder<CatalogAlertWorker>(6, TimeUnit.HOURS)
+      // Minimum periodic interval is 15 minutes (WorkManager limit). This gives near-real-time
+      // alerts without FCM. For truly instant "publish -> notification" push, FCM/server is needed.
+      val req = PeriodicWorkRequestBuilder<CatalogAlertWorker>(15, TimeUnit.MINUTES)
         .setConstraints(constraints)
         .build()
       WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
         UNIQUE_NAME,
         ExistingPeriodicWorkPolicy.UPDATE,
         req,
+      )
+
+      // Also enqueue an immediate one-time check so a fresh install/update starts watching soon.
+      val now = OneTimeWorkRequestBuilder<CatalogAlertWorker>()
+        .setConstraints(constraints)
+        .build()
+      WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+        UNIQUE_NAME + "_now",
+        ExistingWorkPolicy.REPLACE,
+        now,
       )
     }
   }
