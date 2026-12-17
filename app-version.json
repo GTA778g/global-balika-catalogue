@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.5.2",
+  "versionCode": 9,
+  "versionName": "1.5.3",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk",
-  "sha256": "a809be2998f39a3a4937c90c304896786cfc44b5140da8cb391c36bef8ff8b55",
-  "changelog": "fix(android): use non-deprecated OkHttp media type extensions"
+  "sha256": "f44039faa190d710c905a38041da89a755c2129cdda84e24ab7752bf4d171608",
+  "changelog": "fix: restore website, fix update prompt loop + kotlin build error"
 }
