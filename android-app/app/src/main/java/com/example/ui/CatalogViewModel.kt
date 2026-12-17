@@ -225,10 +225,14 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     checkForAppUpdate()
   }
 
-  private fun checkForAppUpdate() {
+  private fun checkForAppUpdate(force: Boolean = false) {
     viewModelScope.launch {
       val remote = updateManager.fetchLatestVersion() ?: return@launch
-      if (remote.isNewerThan(BuildConfig.VERSION_CODE)) {
+      val alreadyDismissed = remote.versionCode == repository.lastPromptedUpdateVersion()
+      if (
+        remote.isNewerThan(BuildConfig.VERSION_CODE) &&
+        (force || !alreadyDismissed)
+      ) {
         updatePromptFlow.update {
           it.copy(
             remoteVersion = remote,
@@ -240,7 +244,13 @@ class CatalogViewModel(application: Application) : AndroidViewModel(application)
     }
   }
 
+  /** Manual refresh re-checks updates so a dismissed version can still be found again. */
+  fun checkForAppUpdateManually() {
+    checkForAppUpdate(force = true)
+  }
+
   fun dismissUpdatePrompt() {
+    updatePromptFlow.value.remoteVersion?.let { repository.markUpdatePrompted(it.versionCode) }
     updatePromptFlow.update { it.copy(isDismissed = true) }
   }
 

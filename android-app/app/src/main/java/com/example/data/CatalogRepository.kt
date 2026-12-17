@@ -118,6 +118,7 @@ class CatalogRepository(private val context: Context) {
     private const val KEY_SEEN_PRODUCT_IDS = "seen_product_ids_v1"
     private const val KEY_SEEN_DISCOUNTS = "seen_product_discounts_v1"
     private const val KEY_ALERTS_SEEDED = "catalog_alerts_seeded_v1"
+    private const val KEY_LAST_UPDATE_PROMPT_VERSION = "last_update_prompt_version_code"
 
     fun buildSafeMoshi(): Moshi {
       return Moshi.Builder()
@@ -381,4 +382,10 @@ class CatalogRepository(private val context: Context) {
 
   fun wasAlertsSeeded(): Boolean = prefs.getBoolean(KEY_ALERTS_SEEDED, false)
   fun markAlertsSeeded() { prefs.edit().putBoolean(KEY_ALERTS_SEEDED, true).apply() }
+
+  fun lastPromptedUpdateVersion(): Int = prefs.getInt(KEY_LAST_UPDATE_PROMPT_VERSION, 0)
+
+  fun markUpdatePrompted(versionCode: Int) {
+    prefs.edit().putInt(KEY_LAST_UPDATE_PROMPT_VERSION, versionCode).apply()
+  }
 }
