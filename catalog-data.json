@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-17T08:19:40.574Z",
+  "generatedAt": "2026-12-17T10:30:26.762Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -47,10 +47,56 @@
   },
   "products": [
     {
+      "id": "pmxrel0niyf92",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/full.webp",
+      "extra": [
+        "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/0.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/1.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/2.webp",
+        "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/3.webp",
+        ""
+      ],
+      "colors": [
+        {
+          "name": "Red",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/color-0.webp"
+        },
+        {
+          "name": "Yellow",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/color-1.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/color-1.webp"
+        },
+        {
+          "name": "Green",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/color-2.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxrel0niyf92/color-2.webp"
+        }
+      ],
+      "name": "GB 9490 3PF",
+      "price": "1995",
+      "fabric": "Mul Chanderi",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797502509198,
+      "isNew": true
+    },
+    {
       "id": "pmxradw8tuqox",
       "close": "https://gb-photos.global-balika.workers.dev/pmxradw8tuqox/close.webp",
       "full": "https://gb-photos.global-balika.workers.dev/pmxradw8tuqox/full.webp",
-      "extra": [],
+      "extra": [
+        ""
+      ],
       "colors": [
         {
           "name": "Pink",
