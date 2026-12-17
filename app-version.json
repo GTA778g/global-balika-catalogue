@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "1.5.4",
+  "versionCode": 11,
+  "versionName": "1.5.5",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/Global-Balika.apk",
-  "sha256": "3f2b16a2aa2b29ffafbb4c0ac8d5a26e4994d6f0568bd396d6394cae552e30f3",
-  "changelog": "fix: faster catalog alerts (15m) + Global-Balika.apk name"
+  "sha256": "fe6ebae63300e58317bce51dbb8c106ccb488e7f874acbdc61259387263fd2ac",
+  "changelog": "feat: firebase cloud messaging push on catalogue publish"
 }
