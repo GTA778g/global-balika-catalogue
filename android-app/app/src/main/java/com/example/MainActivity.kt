@@ -21,6 +21,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     requestNotificationPermissionIfNeeded()
     CatalogAlertWorker.schedule(this)
+    com.example.update.CatalogPushService.subscribeDefault()
     setContent {
       GlobalBalikaApp()
     }

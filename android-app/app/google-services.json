@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "893446057861",
+    "project_id": "finsage-chat",
+    "storage_bucket": "finsage-chat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:893446057861:android:a47299b6de608e6ea05eec",
+        "android_client_info": {
+          "package_name": "com.aistudio.globalbalika.gbctlg"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdoyTVf5IDMR0GgypJu7x10CeN-RP3eNU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

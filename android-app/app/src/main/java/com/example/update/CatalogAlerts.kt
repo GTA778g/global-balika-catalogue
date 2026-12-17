@@ -119,6 +119,10 @@ object CatalogAlerts {
     post(context, id, title, text, big)
   }
 
+  fun postPublic(context: Context, id: Int, title: String, text: String, bigText: String) {
+    post(context, id, title, text, bigText)
+  }
+
   private fun post(context: Context, id: Int, title: String, text: String, bigText: String) {
     val intent = Intent(context, MainActivity::class.java).apply {
       flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
