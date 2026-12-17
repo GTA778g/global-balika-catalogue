@@ -1,7 +1,7 @@
 {
   "version": 1,
   "app": "global-balika-catalogue",
-  "generatedAt": "2026-12-17T05:27:53.214Z",
+  "generatedAt": "2026-12-17T06:17:47.695Z",
   "meta": {
     "brand": "Global Balika",
     "tagline": "",
@@ -46,6 +46,30 @@
     ]
   },
   "products": [
+    {
+      "id": "pmxr617hkk5bn",
+      "close": "https://gb-photos.global-balika.workers.dev/pmxr617hkk5bn/close.webp",
+      "full": "https://gb-photos.global-balika.workers.dev/pmxr617hkk5bn/full.webp",
+      "extra": [],
+      "colors": [
+        {
+          "name": "Pink",
+          "photos": [
+            "https://gb-photos.global-balika.workers.dev/pmxr617hkk5bn/color-0.webp"
+          ],
+          "photo": "https://gb-photos.global-balika.workers.dev/pmxr617hkk5bn/color-0.webp"
+        }
+      ],
+      "name": "GB 11083 FS",
+      "price": "1995",
+      "fabric": "Mul Chanderi",
+      "sizes": "38 - 44",
+      "side": "left",
+      "fit": "cover",
+      "focus": "center",
+      "addedAt": 1797488148009,
+      "isNew": true
+    },
     {
       "id": "pmxr48ayci58g",
       "close": "https://gb-photos.global-balika.workers.dev/pmxr48ayci58g/close.webp",
