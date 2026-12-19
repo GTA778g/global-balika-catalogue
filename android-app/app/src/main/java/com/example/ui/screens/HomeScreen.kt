@@ -910,15 +910,17 @@ private fun ConnectPopup(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
           ConnectSocialCard(
             label = "Instagram",
-            emoji = "IG",
-            bg = Color(0xFFE1306C),
+            iconRes = com.example.R.drawable.ic_instagram,
+            bg = Color(0xFFFCE4EC),
+            iconBg = Color.White,
             modifier = Modifier.weight(1f),
             onClick = { onOpenUrl(instaUrl) },
           )
           ConnectSocialCard(
             label = "Facebook",
-            emoji = "f",
-            bg = Color(0xFF1877F2),
+            iconRes = com.example.R.drawable.ic_facebook,
+            bg = Color(0xFFE7F0FF),
+            iconBg = Color.White,
             modifier = Modifier.weight(1f),
             onClick = { onOpenUrl(fbUrl) },
           )
@@ -957,18 +959,20 @@ private fun ConnectPopup(
               Surface(
                 onClick = { onOpenWhatsApp(member.number, member.name) },
                 shape = RoundedCornerShape(16.dp),
-                color = Color(0xFF25D366).copy(alpha = 0.12f),
+                color = Color(0xFF25D366).copy(alpha = 0.10f),
                 border = BorderStroke(1.dp, Color(0xFF25D366).copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
               ) {
                 Row(
-                  modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
-                  Surface(shape = CircleShape, color = Color(0xFF25D366), modifier = Modifier.size(38.dp)) {
-                    Box(contentAlignment = Alignment.Center) {
-                      Text("WA", color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                    }
+                  Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(44.dp)) {
+                    androidx.compose.foundation.Image(
+                      painter = androidx.compose.ui.res.painterResource(id = com.example.R.drawable.ic_whatsapp),
+                      contentDescription = "WhatsApp",
+                      modifier = Modifier.padding(2.dp).size(40.dp),
+                    )
                   }
                   Spacer(Modifier.width(12.dp))
                   Column(modifier = Modifier.weight(1f)) {
@@ -989,8 +993,9 @@ private fun ConnectPopup(
 @Composable
 private fun ConnectSocialCard(
   label: String,
-  emoji: String,
+  iconRes: Int,
   bg: Color,
+  iconBg: Color,
   modifier: Modifier = Modifier,
   onClick: () -> Unit,
 ) {
@@ -1002,19 +1007,22 @@ private fun ConnectSocialCard(
     interactionSource = interaction,
     shape = RoundedCornerShape(20.dp),
     color = bg,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
     modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
   ) {
     Column(
-      modifier = Modifier.padding(vertical = 18.dp),
+      modifier = Modifier.padding(vertical = 16.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.22f), modifier = Modifier.size(44.dp)) {
-        Box(contentAlignment = Alignment.Center) {
-          Text(emoji, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
-        }
+      Surface(shape = CircleShape, color = iconBg, shadowElevation = 2.dp, modifier = Modifier.size(58.dp)) {
+        androidx.compose.foundation.Image(
+          painter = androidx.compose.ui.res.painterResource(id = iconRes),
+          contentDescription = label,
+          modifier = Modifier.padding(4.dp).fillMaxSize(),
+        )
       }
-      Text(label, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+      Text(label, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
     }
   }
 }
