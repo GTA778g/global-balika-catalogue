@@ -40,7 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,7 +60,6 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.i18n.AppStrings
 import com.example.model.CartItem
-import com.example.model.TeamMember
 import com.example.model.colorSwatchForName
 import com.example.ui.CatalogUiState
 import com.example.ui.components.CatalogImage
@@ -76,7 +74,6 @@ fun CartScreen(
   onUpdateSets: (String, String, Int) -> Unit,
   onRemoveItem: (String, String) -> Unit,
   onClearCart: () -> Unit,
-  onSelectSalesman: (TeamMember) -> Unit,
   onSharePhotoBatch: () -> Unit,
 ) {
   val palette = LocalBrandPalette.current
@@ -229,82 +226,6 @@ fun CartScreen(
         }
       }
 
-      // Salesman Chooser from meta.team
-      if (state.meta.team.isNotEmpty() || state.meta.whatsapp.isNotBlank()) {
-        item {
-          Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxWidth(),
-          ) {
-            Column(
-              modifier = Modifier.padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Text(
-                text = strings.chooseSalesman,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-              )
-
-              val options =
-                state.meta.team.ifEmpty {
-                  listOf(TeamMember(name = state.meta.brand.ifBlank { "Sales" }, number = state.meta.whatsapp))
-                }
-
-              options.forEachIndexed { idx, member ->
-                val isSelected =
-                  state.selectedSalesman?.number == member.number &&
-                    state.selectedSalesman?.name == member.name
-
-                Surface(
-                  onClick = { onSelectSalesman(member) },
-                  shape = RoundedCornerShape(12.dp),
-                  color =
-                    if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                    else MaterialTheme.colorScheme.surface,
-                  border =
-                    BorderStroke(
-                      width = if (isSelected) 1.5.dp else 1.dp,
-                      color =
-                        if (isSelected) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outlineVariant,
-                    ),
-                  modifier =
-                    Modifier
-                      .fillMaxWidth()
-                      .testTag("salesman_option_$idx"),
-                ) {
-                  Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                  ) {
-                    RadioButton(
-                      selected = isSelected,
-                      onClick = { onSelectSalesman(member) },
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                      Text(
-                        text = member.name,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                      )
-                      Text(
-                        text = member.number,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                      )
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
 
       // Photo-only hybrid sharing (<=10 individual cards, >10 in six-photo bundles)
       item {

@@ -132,7 +132,6 @@ fun GlobalBalikaApp(viewModel: CatalogViewModel = viewModel()) {
           onUpdateSets = viewModel::updateCartItemSets,
           onRemoveItem = viewModel::removeFromCart,
           onClearCart = viewModel::clearCart,
-          onSelectSalesman = viewModel::selectSalesman,
           onSharePhotoBatch = {
             viewModel.shareCurrentCartPhotoBatch(context)
           },

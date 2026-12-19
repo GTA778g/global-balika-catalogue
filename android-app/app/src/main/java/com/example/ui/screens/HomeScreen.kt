@@ -158,6 +158,8 @@ fun HomeScreen(
   var showSizeMenu by remember { mutableStateOf(false) }
   var showPriceMenu by remember { mutableStateOf(false) }
   var showLangMenu by remember { mutableStateOf(false) }
+  var showConnect by remember { mutableStateOf(false) }
+  val context = androidx.compose.ui.platform.LocalContext.current
 
   val palette = LocalBrandPalette.current
   val hasActiveFilters =
@@ -217,7 +219,15 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            BrandLogo(meta = state.meta)
+            Box(
+              modifier =
+                Modifier
+                  .clip(RoundedCornerShape(16.dp))
+                  .clickable { showConnect = true }
+                  .testTag("brand_connect_button"),
+            ) {
+              BrandLogo(meta = state.meta)
+            }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
               Text(
@@ -789,6 +799,223 @@ fun HomeScreen(
       item = item,
       onDismiss = { previewUpcoming = null },
     )
+  }
+
+  if (showConnect) {
+    ConnectPopup(
+      meta = state.meta,
+      onDismiss = { showConnect = false },
+      onOpenUrl = { url ->
+        runCatching {
+          context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        }.onFailure {
+          android.widget.Toast.makeText(context, "Could not open link", android.widget.Toast.LENGTH_SHORT).show()
+        }
+      },
+      onOpenWhatsApp = { number, name ->
+        val digits = number.filter { it.isDigit() }
+        val phone = when {
+          digits.length == 10 -> "91$digits"
+          digits.length == 11 && digits.startsWith("0") -> "91${digits.drop(1)}"
+          else -> digits
+        }
+        if (phone.isBlank()) {
+          android.widget.Toast.makeText(context, "Number not available", android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+          val text = java.net.URLEncoder.encode("Hello $name, mujhe Global Balika catalogue se order karna hai.", "UTF-8")
+          val url = "https://wa.me/$phone?text=$text"
+          runCatching {
+            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+          }.onFailure {
+            android.widget.Toast.makeText(context, "WhatsApp not available", android.widget.Toast.LENGTH_SHORT).show()
+          }
+        }
+      },
+    )
+  }
+}
+
+@Composable
+private fun ConnectPopup(
+  meta: com.example.model.CatalogMeta,
+  onDismiss: () -> Unit,
+  onOpenUrl: (String) -> Unit,
+  onOpenWhatsApp: (number: String, name: String) -> Unit,
+) {
+  val palette = LocalBrandPalette.current
+  val instaUrl = "https://www.instagram.com/globalbalika/?utm_source=ig_web_button_share_sheet"
+  val fbUrl = "https://www.facebook.com/profile.php?id=61578072204866"
+  val salesmen = meta.team.ifEmpty {
+    if (meta.whatsapp.isNotBlank()) listOf(com.example.model.TeamMember(name = meta.brand.ifBlank { "Sales" }, number = meta.whatsapp))
+    else emptyList()
+  }
+
+  Dialog(onDismissRequest = onDismiss) {
+    val infinite = rememberInfiniteTransition(label = "connect_glow")
+    val glow by infinite.animateFloat(
+      initialValue = 0.7f,
+      targetValue = 1f,
+      animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
+      label = "glow",
+    )
+    val spin by infinite.animateFloat(
+      initialValue = -2f,
+      targetValue = 2f,
+      animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
+      label = "spin",
+    )
+
+    Surface(
+      shape = RoundedCornerShape(28.dp),
+      color = MaterialTheme.colorScheme.surface,
+      tonalElevation = 6.dp,
+      border = BorderStroke(1.5.dp, palette.goldAccent.copy(alpha = glow)),
+      modifier = Modifier
+        .fillMaxWidth()
+        .graphicsLayer { rotationZ = spin * 0.25f },
+    ) {
+      Column(
+        modifier = Modifier
+          .background(
+            Brush.verticalGradient(
+              listOf(
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                MaterialTheme.colorScheme.surface,
+                palette.goldAccent.copy(alpha = 0.08f),
+              )
+            )
+          )
+          .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = "Connect with Global Balika",
+              style = MaterialTheme.typography.titleLarge,
+              color = MaterialTheme.colorScheme.primary,
+              fontWeight = FontWeight.Bold,
+            )
+            Text(
+              text = "Order / follow / message — ek jagah",
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          IconButton(onClick = onDismiss) {
+            Icon(Icons.Outlined.Close, contentDescription = "Close")
+          }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+          ConnectSocialCard(
+            label = "Instagram",
+            emoji = "IG",
+            bg = Color(0xFFE1306C),
+            modifier = Modifier.weight(1f),
+            onClick = { onOpenUrl(instaUrl) },
+          )
+          ConnectSocialCard(
+            label = "Facebook",
+            emoji = "f",
+            bg = Color(0xFF1877F2),
+            modifier = Modifier.weight(1f),
+            onClick = { onOpenUrl(fbUrl) },
+          )
+        }
+
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+        Text(
+          text = "WhatsApp Salesman",
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.SemiBold,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+          text = "Kisi bhi salesman ko direct WhatsApp message karein",
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        if (salesmen.isEmpty()) {
+          Text(
+            text = "Salesman number abhi available nahi hai.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        } else {
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            salesmen.forEachIndexed { index, member ->
+              val pulse = rememberInfiniteTransition(label = "wa_$index")
+              val scale by pulse.animateFloat(
+                initialValue = 1f,
+                targetValue = 1.02f,
+                animationSpec = infiniteRepeatable(tween(700 + (index * 120), easing = LinearEasing), RepeatMode.Reverse),
+                label = "pulse_$index",
+              )
+              Surface(
+                onClick = { onOpenWhatsApp(member.number, member.name) },
+                shape = RoundedCornerShape(16.dp),
+                color = Color(0xFF25D366).copy(alpha = 0.12f),
+                border = BorderStroke(1.dp, Color(0xFF25D366).copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Surface(shape = CircleShape, color = Color(0xFF25D366), modifier = Modifier.size(38.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                      Text("WA", color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                  }
+                  Spacer(Modifier.width(12.dp))
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(member.name.ifBlank { "Salesman ${index + 1}" }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text(member.number, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                  }
+                  Text("Chat", color = Color(0xFF128C7E), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun ConnectSocialCard(
+  label: String,
+  emoji: String,
+  bg: Color,
+  modifier: Modifier = Modifier,
+  onClick: () -> Unit,
+) {
+  val interaction = remember { MutableInteractionSource() }
+  val pressed by interaction.collectIsPressedAsState()
+  val scale by animateFloatAsState(if (pressed) 0.94f else 1f, label = "social_scale")
+  Surface(
+    onClick = onClick,
+    interactionSource = interaction,
+    shape = RoundedCornerShape(20.dp),
+    color = bg,
+    modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale },
+  ) {
+    Column(
+      modifier = Modifier.padding(vertical = 18.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.22f), modifier = Modifier.size(44.dp)) {
+        Box(contentAlignment = Alignment.Center) {
+          Text(emoji, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+        }
+      }
+      Text(label, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+    }
   }
 }
 
