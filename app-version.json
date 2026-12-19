@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "1.5.6",
+  "versionCode": 13,
+  "versionName": "1.5.7",
   "apkUrl": "https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/Global-Balika.apk",
-  "sha256": "2c7baa28e5a6d827c14ab7decb3b1afc14825d583952a6ae467ec37c981528ef",
-  "changelog": "feat: social/connect popup on logo + remove cart salesman chooser"
+  "sha256": "e181804d0a5635735e55738a4f5547deaad4eec93d7e1ce9a1c3c659ffbafe23",
+  "changelog": "feat: use real Instagram/Facebook/WhatsApp icons in connect popup"
 }
