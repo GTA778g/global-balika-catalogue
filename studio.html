@@ -4920,12 +4920,28 @@ body.preview .stage{background:var(--bg)}
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(pointer: fine)').matches;
 
+  let lenis = null;
+  function startLenis() {
+    if (reduce || lenis || !window.Lenis || !window.gsap || !window.ScrollTrigger) return;
+    lenis = new Lenis({ duration: 1.05, smoothWheel: true, smoothTouch: false });
+    lenis.on('scroll', window.ScrollTrigger.update);
+    lenis._raf = (time) => { lenis && lenis.raf(time * 1000); };
+    window.gsap.ticker.add(lenis._raf);
+    window.gsap.ticker.lagSmoothing(0);
+  }
+  function stopLenis() {
+    if (!lenis) return;
+    try { if (window.gsap && lenis._raf) window.gsap.ticker.remove(lenis._raf); lenis.destroy(); } catch (e) {}
+    lenis = null;
+  }
+
   const key = 'gb_studio_lux_intro_hidden';
   function setHidden(hidden) {
     body.classList.toggle('lux-hidden', hidden);
     if (toggle) { toggle.textContent = hidden ? 'Show intro' : 'Hide intro'; toggle.setAttribute('aria-pressed', String(hidden)); }
     try { localStorage.setItem(key, hidden ? '1' : '0'); } catch (e) {}
-    if (!hidden && window.ScrollTrigger) { window.ScrollTrigger.refresh(); }
+    if (hidden) { stopLenis(); window.scrollTo(0, 0); }
+    else { startLenis(); if (window.ScrollTrigger) { window.ScrollTrigger.refresh(); } }
   }
   let hidden = false;
   try { hidden = localStorage.getItem(key) === '1'; } catch (e) {}
@@ -4944,13 +4960,7 @@ body.preview .stage{background:var(--bg)}
 
   if (window.lucide && typeof window.lucide.createIcons === 'function') { window.lucide.createIcons(); }
 
-  let lenis = null;
-  if (!reduce && window.Lenis && window.gsap && window.ScrollTrigger) {
-    lenis = new Lenis({ duration: 1.05, smoothWheel: true, smoothTouch: false });
-    lenis.on('scroll', window.ScrollTrigger.update);
-    window.gsap.ticker.add((time) => { lenis.raf(time * 1000); });
-    window.gsap.ticker.lagSmoothing(0);
-  }
+  if (!hidden) startLenis();
 
   if (window.gsap && window.ScrollTrigger) {
     const gsap = window.gsap;
