@@ -1,0 +1,426 @@
+GLOBAL BALIKA — FULL PROJECT HANDOFF / REPLICA FILE
+===================================================
+Generated: 2026-12-21 06:51:45 UTC
+Purpose: Is ek single file ko kisi bhi AI (PC ya phone) ko do. Isme project ka context, architecture, tools, MCPs, accounts/services, decisions, kaam kaise hua, aur abhi kya baaki hai sab hai. Dusra AI isse samajh kar same project continue kar sakta hai.
+
+IMPORTANT SECURITY NOTE (READ FIRST)
+------------------------------------
+- Is file me koi secret/token/password/service-account JSON intentionally nahi likha gaya.
+- Chat/session ke dauraan Firebase service account JSON share hua tha aur /tmp/opencode/fb-sa.json jaisi jagah use hua tha; usko ROTATE/REPLACE karo (Firebase console me naya key banao, Cloudflare Worker secret update karo, purana key delete karo). Ye sensitive tha.
+- GitHub token bhi session me temporary file se use hua tha (/tmp/opencode/gh_token) — kabhi commit/share mat karna.
+- Supabase anon key public-client context me use hoti hai (website/app), lekin service-role/secret keys kabhi expose mat karna.
+- Studio BYOK Gemini key sirf studio settings/localStorage me rehni chahiye; backend/GitHub me nahi.
+
+=== 1) PROJECT SUMMARY (ONE-LINE) ===
+Global Balika (Russian Silk wholesale catalogue) ka ecosystem: static customer website (GitHub Pages) + editor-only studio (studio.html) + Android app (Kotlin/Jetpack Compose) + Supabase draft/published catalogue backend + Cloudflare Worker MCP for remote catalogue control + Cloudflare Worker push notifier (FCM). Catalogue updates publish par app/website me reflect honi chahiye bina APK rebuild (except app-code changes).
+
+=== 2) OWNER / BRAND / BUSINESS CONTEXT ===
+- Brand: Global Balika
+- Product: Russian Silk wholesale catalogue (ethnic wear)
+- Fabric: Russian Silk
+- Sizes: 40–46 (catalogue also supports custom sizes/fabrics via meta)
+- Price shown in catalogue context: ₹1,895 per piece (wholesale only) — actual product prices come from catalogue data.
+- Customer URL (must stay): https://gta778g.github.io/global-balika-catalogue/
+- Studio URL (editor-only): https://gta778g.github.io/global-balika-catalogue/studio.html
+- No login system on website/app.
+- Free hosting only.
+
+=== 3) LIVE URLS / ENDPOINTS / ASSETS ===
+Website (customer): https://gta778g.github.io/global-balika-catalogue/
+Studio (editor):    https://gta778g.github.io/global-balika-catalogue/studio.html
+Published manifest: https://gta778g.github.io/global-balika-catalogue/app-version.json
+Published catalogue JSON (GitHub Pages fallback): https://gta778g.github.io/global-balika-catalogue/catalog-data.json
+GitHub repo: https://github.com/GTA778g/global-balika-catalogue
+APK (primary stable download name): https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/Global-Balika.apk
+APK (legacy/backward compat):        https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/app-debug.apk
+Release tag used for APK/update bridge: app-debug (release name updates with version, currently Global Balika v1.5.7)
+MCP Worker endpoint: https://gb-catalog-mcp.global-balika.workers.dev/mcp
+Push Worker health:  https://gb-push.global-balika.workers.dev/health
+Supabase project ref: felfgibbnyfblbytluvm (Supabase project URL used in code/config; do not expose service-role key)
+
+Social links (app connect popup me use):
+- Instagram: https://www.instagram.com/globalbalika/?utm_source=ig_web_button_share_sheet
+- Facebook:  https://www.facebook.com/profile.php?id=61578072204866
+- WhatsApp:  salesman-specific numbers catalogue/meta.team se aate hain; tap par wa.me chat open hota hai.
+
+=== 4) CURRENT LIVE STATE (as of this handoff) ===
+- Latest app release: Global Balika v1.5.7 (versionCode 13), commit bfdff861d42b1457a043452bf00ec2e5cb1526de (icons fix) on main.
+- Previous app release: v1.5.6 (versionCode 12), commit 96d22aab (connect popup + remove cart salesman chooser).
+- APK assets published on release tag `app-debug`: Global-Balika.apk and app-debug.apk.
+- Website reverted to previous layout (commit-parent restore to blob b8e08950e6 earlier) and live verified.
+- Website download button points to Global-Balika.apk.
+- FCM push worker `gb-push` deployed with cron every minute; manual test send succeeded (sent:1 after forced state change) earlier. Real on-device end-to-end confirmation still needs user test after installing v1.5.7 and publishing a new product/discount.
+- Supabase published snapshot table has push state seeded (gb_push_state) so old products should not spam on first run.
+
+=== 5) WHAT USER WANTED (REQUIREMENTS / CONSTRAINTS) ===
+- Customer URL stays same; studio editor-only; free hosting only; never expose Drive URLs/IDs.
+- Website must visibly offer app download; APK download name should be Global-Balika.apk (not app-debug.apk); app branding/logo clear.
+- App must fetch catalogue at runtime; catalogue/product/photo/price changes must not require APK rebuild.
+- WhatsApp share rules (PRESERVE): no `Total pieces`, `Estimated value`, `Catalogue:`, `Kripya...`, `Photo -`; only `Colour - <name>` and `Set - <n>`. Max 8 colours. Multi-photo colour carousel. 1080×1740-style share layout. Selected-colour sharing. Salesman chooser. Themes/fonts/languages. Logo. Full-screen photo zoom. No colour-selection preview/cart popup. Multicolour quantities/photo order matching website. Add-to-cart success animation only. 6-photo bundles for >10 cart items dispatched in one share action.
+- No silent install; user taps Update/Install; later APK updates install over existing app.
+- Studio AI must be BYOK (Gemini key in studio settings/localStorage only). Studio must sync catalogue data across devices via backend and stay responsive. No login system on website/app.
+- MCP server must allow remote AI control of catalogue/backend; OAuth 2.1 supported for Gemini plus static bearer for OpenCode/CLI.
+- Website layout was requested to match app style but user later asked to revert website to previous layout (done).
+- App customers need separate Favorites section for liked products.
+- Customers must get notifications for new products and discount opportunities; publish should trigger notification without opening app (FCM/instant trigger requested).
+
+=== 6) ARCHITECTURE (HOW IT WORKS) ===
+A. Static website (GitHub Pages, repo root)
+- `index.html` = customer-facing catalogue website.
+- `studio.html` = editor/studio (admin-like, but no login; secret/RPC based backend writes as designed). 
+- `catalog-data.json` = published catalogue fallback/static copy.
+- `app-version.json` = Android app update manifest (latestVersionCode/latestVersionName/apkUrl/apkSha256/notes).
+- `photos/` = static photos/assets if used.
+- Website runtime refresh compares Supabase `generatedAt` against baked `window.__GB_GENERATED_AT__` and ignores older cloud snapshots.
+
+B. Android app (`android-app/` in repo, Kotlin + Jetpack Compose)
+- Package/app id: com.aistudio.globalbalika.gbctlg
+- Fetches live catalogue at launch/refresh from GitHub Pages catalog-data.json (cache-busted) and also uses Supabase published `gb_get_catalog` first/fallback as implemented.
+- Caches latest catalogue snapshot on-device; images cached via Coil.
+- Update flow: checks app-version.json, compares versionCode, downloads APK, verifies SHA-256, prompts user to install (no silent install). "Unknown apps" permission handled.
+- Update prompt loop fix: shows prompt once per remote version code and persists dismissal in prefs (`last_update_prompt_version_code`); manual refresh can re-check.
+- Local catalog change notifications: WorkManager periodic 15 min + immediate check on schedule/open; compares catalog signature/counts and posts notifications.
+- FCM push notifications: subscribes to topic `catalog_updates`; receives publish-triggered pushes. Notification channel: `gb_catalog_updates`.
+- Favorites section exists in app.
+- Discount/MRP model/UI support exists; discount notification depends on MRP data.
+
+C. Supabase backend (project felfgibbnyfblbytluvm)
+- Draft table: `gb_catalog_draft`
+- Published snapshot table/function flow: `gb_catalog_snapshot` / `gb_get_catalog` RPC style (see code)
+- Studio writes draft via secret-protected RPCs; Publish copies draft to published.
+- Push state table: `gb_push_state` (single row id=1) with last generatedAt/products.
+- RPC: `gb_push_claim(p_generated_at, p_products)` atomically claims new publish state to avoid duplicate sends.
+
+D. Cloudflare Workers
+- `gb-catalog-mcp` (https://gb-catalog-mcp.global-balika.workers.dev): MCP server for catalogue control. Handles auth (OAuth 2.1 for Gemini + static bearer for OpenCode/CLI), catalogue tools, draft writes by default, publish/delete confirmations.
+- `gb-push` (https://gb-push.global-balika.workers.dev): cron worker (`* * * * *`) checks published catalogue state and sends FCM topic message when generatedAt changes. Uses secrets FIREBASE_SERVICE_ACCOUNT_JSON, SUPABASE_URL, SUPABASE_ANON_KEY.
+
+E. Firebase (FCM)
+- Firebase project: finsage-chat
+- Android app package: com.aistudio.globalbalika.gbctlg
+- google-services.json committed in android-app/app/ (required for Android Firebase client config).
+- FCM topic: `catalog_updates`
+- Service account JSON used by Cloudflare worker for FCM v1 OAuth access token; stored as Worker secret, NOT in git.
+
+=== 7) WHAT WAS BUILT / FIXED IN THIS PROJECT (MAJOR HISTORY) ===
+(From checkpoint + recent work; this is the practical conversation record.)
+
+1. Earlier foundation (before this session checkpoint)
+- Static website + studio + catalog-data JSON system created.
+- Android app created (Kotlin/Jetpack Compose) to fetch live catalogue at runtime.
+- Supabase draft/publish snapshot backend added.
+- MCP worker added for remote catalogue control.
+- Features added: favorites, discount/MRP model/UI support, themes/fonts/languages, cart/share rules, update checks, local notifications.
+
+2. Repeated update prompt bug
+- Root cause: app-version manifest bumped ahead of failed APK build (Kotlin compile error `Color` import in `HomeScreen.kt`).
+- Fix: fixed compile error, added prompt-dismiss persistence (`last_update_prompt_version_code`), rebuilt/published APKs.
+- Released v1.5.3 then superseded.
+
+3. Website layout rollback
+- User asked to revert website to previous layout.
+- `index.html` restored to previous version (blob `b8e08950e6`) and verified live identical.
+
+4. APK filename / download issue
+- Workflow changed to publish `Global-Balika.apk` (primary) and also keep `app-debug.apk` (backward compat).
+- Website download link updated to `Global-Balika.apk`.
+
+5. v1.5.4
+- Published with 15-min worker + immediate catalog check and APK name fix.
+
+6. v1.5.5 (FCM)
+- Added FCM client in Android app: Firebase BOM/messaging deps, `CatalogPushService.kt`, `CatalogAlerts.kt`, `CatalogAlertWorker.kt`, `MainActivity` notification permission + topic subscribe, manifest permission/service.
+- Added server-side push: Supabase migration `gb_push_state` + `gb_push_claim`; deployed `gb-push` worker with cron every minute.
+- Manual send-path test returned sent:1 after forced state reset.
+- Release v1.5.5 published.
+
+7. v1.5.6 (connect popup)
+- User request: add Instagram/Facebook/WhatsApp links; logo click opens popup/side panel with crazy animations; show all salesman WhatsApp numbers; remove salesman chooser from cart/order flow.
+- Implemented in `HomeScreen.kt` connect popup (animated) with IG/FB links and all salesman numbers from `meta.team` (fallback to meta.whatsapp). CartScreen salesman chooser removed.
+- Files changed: `HomeScreen.kt`, `CartScreen.kt`, `GlobalBalikaApp.kt`, `app/build.gradle.kts`.
+- Commit: 96d22aab. Release v1.5.6 published.
+
+8. v1.5.7 (real social icons)
+- User said: "Mene instagram facebook WhatsApp teeno ke logo icons add kiye hai tumne update me unke icons nahi add kiye..." and asked to use those icons.
+- Icons found in workspace inbox: `/root/workspace/inbox/Facebook.png`, `/root/workspace/inbox/Instagram.png`, `/root/workspace/inbox/WhatsApp.png` (2048x2048 RGBA).
+- Resized to 256x256 PNG drawables and added as:
+  - `android-app/app/src/main/res/drawable/ic_instagram.png`
+  - `android-app/app/src/main/res/drawable/ic_facebook.png`
+  - `android-app/app/src/main/res/drawable/ic_whatsapp.png`
+- Updated connect popup to use real icons.
+- Commit: bfdff861. Release v1.5.7 published (versionCode 13).
+
+=== 8) LOCAL WORKSPACE / FILE LOCATIONS USED IN SESSION ===
+Primary workspace (OpenCode working directory):
+- /root/chat/2026-11-17/session-d008ceb7-dcbe-4eea-b44a-579a80ce0f0d
+  - index.html (website source copy)
+  - studio.html / catalog-studio.html variants
+  - catalog-data.json
+  - logo.png/logo.svg
+  - product-card-template.png
+  - README.md / APP-PROMPT.md / APP-UPDATE-GUIDE.md / WEBSITE-SETUP.md / STORAGE-SETUP.md etc.
+  - inbox/foxx/global-balika-1.zip (older android app zip snapshot)
+  - Boxx/prefecthq-fastmcp-8a5edab282632443.txt (unrelated reference file present)
+
+Android app working copy used for edits/build pushes:
+- /tmp/opencode/app_review2  (contains android-app style project root with app/, gradle files, .github/workflows)
+  Important files:
+  - app/build.gradle.kts
+  - app/src/main/AndroidManifest.xml
+  - app/src/main/java/com/example/MainActivity.kt
+  - app/src/main/java/com/example/ui/GlobalBalikaApp.kt
+  - app/src/main/java/com/example/ui/CatalogViewModel.kt
+  - app/src/main/java/com/example/ui/screens/HomeScreen.kt
+  - app/src/main/java/com/example/ui/screens/CartScreen.kt
+  - app/src/main/java/com/example/ui/screens/ProductDetailScreen.kt
+  - app/src/main/java/com/example/ui/screens/FavoritesScreen.kt
+  - app/src/main/java/com/example/update/AppUpdateManager.kt
+  - app/src/main/java/com/example/update/CatalogPushService.kt
+  - app/src/main/java/com/example/update/CatalogAlertWorker.kt
+  - app/src/main/java/com/example/update/CatalogAlerts.kt
+  - app/src/main/java/com/example/model/CatalogModels.kt
+  - app/src/main/java/com/example/data/CatalogRepository.kt
+  - app/src/main/java/com/example/share/ShareCardGenerator.kt
+  - app/google-services.json
+
+Cloudflare worker local copies used in session:
+- /tmp/opencode/gb-push/worker.js
+- /tmp/opencode/gb-mcp/src/worker.ts (source copy used during work)
+
+User-provided icon assets:
+- /root/workspace/inbox/Facebook.png
+- /root/workspace/inbox/Instagram.png
+- /root/workspace/inbox/WhatsApp.png
+
+Temporary helper scripts/logs created during session (not project source):
+- /tmp/push_connect.mjs, /tmp/push_icons.mjs, /tmp/make_handoff.py etc.
+- /tmp/opencode/gh_token existed temporarily for GitHub API auth (secret; do not persist/share).
+- /tmp/opencode/fb-sa.json existed temporarily (SECRET service account; rotate/delete).
+
+=== 9) HOW CHANGES WERE MADE (WORKFLOW USED BY AGENT) ===
+- Inspected code with shell commands (`ls`, `find`, `grep`, `sed`, `nl`, `python` snippets).
+- Edited Kotlin files directly in /tmp/opencode/app_review2 using Python scripts / apply_patch style edits.
+- For icons: used Pillow (`python3` + PIL) to inspect and resize PNGs into Android drawable resources.
+- Committed/pushed code to GitHub using GitHub REST API via Node.js scripts (`git/refs`, `git/commits`, `git/trees`, `git/blobs`) because local workspace was not a git repo and this was reliable from phone/container environment.
+- GitHub Actions workflow (`.github/workflows/build-apk.yml`) built debug APK, ran tests, renamed/published `Global-Balika.apk` + `app-debug.apk` to release tag `app-debug`, updated `app-version.json`.
+- Cloudflare worker `gb-push` deployed via Wrangler/Cloudflare API flow (from session context); health endpoint verified.
+- Supabase migration/RPC for push state was applied via Supabase SQL/tools (session context).
+- Verification done by checking GitHub Actions run status, release assets, manifest URL, and worker health endpoint.
+
+=== 10) TOOLS / SERVICES / WEBSITES ACTUALLY USED ===
+Code & project tools:
+- OpenCode (this coding agent harness) — main environment.
+- shell/bash commands (ls, grep, sed, find, curl/wget equivalent via python urllib, etc.)
+- Python3 (file edits, JSON checks, image resize with Pillow/PIL)
+- Node.js (GitHub API push scripts; quick API checks)
+- GitHub (repo hosting, Actions CI, Releases, Pages hosting)
+- GitHub Actions workflow: Gradle + Android SDK + JDK 17 to build APK and publish update bridge
+- Gradle 9.3.1 (CI build)
+- Android SDK / Kotlin / Jetpack Compose / Coil / WorkManager / Firebase Messaging
+- Cloudflare Workers (MCP worker + push cron worker)
+- Supabase (draft/published catalogue tables, RPCs, push claim/state)
+- Firebase Cloud Messaging (FCM v1) for push notifications
+- Google/Firebase project console context (service account used for server-side FCM)
+
+Websites/domains involved:
+- https://github.com (source, actions, releases)
+- https://gta778g.github.io (GitHub Pages site)
+- https://*.workers.dev (Cloudflare workers)
+- https://supabase.co / project endpoint (backend)
+- https://fcm.googleapis.com / google oauth token endpoint (FCM send via worker)
+- https://wa.me (WhatsApp deep links)
+- https://www.instagram.com / https://www.facebook.com (social links)
+
+External AI/build helpers mentioned by user/project history:
+- Google AI Studio was used earlier/outside to help build/generate app parts (user-mentioned). Current ongoing changes were done in OpenCode by agent.
+- Gemini mentioned for MCP/OAuth connection attempt (user-side verification pending).
+
+=== 11) OPENCODE MCP SERVERS CONNECTED (FROM THIS ENVIRONMENT) ===
+These MCP servers were available/configured in OpenCode during this session (as shown in system instructions):
+
+1. `21st` (21st.dev MCP)
+- Purpose: UI/components/themes/templates/landing sections/logos discovery and generation helpers.
+- Key uses: search UI references (`find`), show galleries, generate with 21st AI (`create`), review UI (`check`), account/misc via `more`.
+- Good for: redesigning website/app UI, finding component patterns, logo/theme inspiration.
+
+2. `cloudflare`
+- Purpose: manage/inspect user's deployed Cloudflare resources (Workers, D1, R2, KV, DNS etc.) via MCP tools.
+- Good for: checking/updating `gb-push` / `gb-catalog-mcp` workers, bindings, secrets metadata, deployments.
+
+3. `composio`
+- Purpose: connected-app actions (Gmail, Slack, Drive, etc.) and some web/search/generation tools. User preference says use Composio for external app actions/live web data when relevant.
+- Note: Composio Firebase connector was checked earlier and only exposed Firebase Auth tools (no FCM send/config tools).
+
+4. `g-drive`
+- Purpose: Google Drive MCP (Drive API). Useful for listing/reading/writing Drive files if needed.
+- Constraint reminder: never expose Drive URLs/IDs publicly in product.
+
+5. `gemini-notebook-mcp`
+- Purpose: Gemini Notebook (notebook.google.com) access via MCP (sources, studio artifacts, notes, etc.).
+- Needs auth (`nlm login`) when used.
+
+6. `global-balika`
+- Purpose: project-specific catalogue MCP/control server tools (catalogue draft/published operations). 
+- Important: catalog_get/product_get before edit; never invent product id; publish/delete need confirm true; do not publish/delete unless user clearly asked.
+
+7. `supabase`
+- Purpose: Supabase project inspection/SQL/migrations/debugging via MCP.
+- Project: felfgibbnyfblbytluvm (used in this project).
+
+8. `three-js`
+- Purpose: Three.js / R3F / WebGL / WebGPU/TSL knowledge/search/GLSL-to-TSL conversion. Not core to this project but connected.
+
+Other tool namespaces visible in this environment (not all MCP, some built-in): openchamber/openchamber_* (session/worktree/knowledge/schedule/web controls), playwright, github, shadcn, canva, anime-js, opencode session tools, generate_image/generate_video, websearch/webfetch, etc.
+
+=== 12) OPENCODE/AGENT TOOLS USED IN THIS CHAT ===
+(From actual usage)
+- `shell` — main tool for inspection, file edits via python/node scripts, API calls, build/status checks.
+- `read`/`grep`/`glob`/`edit`/`write` were available (shell/python also used for some edits).
+- GitHub REST API via Node/Python scripts (because no local git repo in /root workspace copy; direct API commit method used).
+- No destructive git reset. No secrets committed.
+
+=== 13) WHAT IS OUTSOURCED / EXTERNAL vs BUILT HERE ===
+Built/maintained in this project by agent:
+- Website/studio HTML/CSS/JS/catalog JSON structure.
+- Android app Kotlin/Compose code changes, update flow, favorites, notifications, FCM integration, social connect popup.
+- Cloudflare worker code for push/MCP.
+- Supabase SQL/RPC/table additions for push state.
+
+External/outside systems:
+- GitHub hosts code/build/release/pages.
+- Cloudflare hosts workers.
+- Supabase hosts DB/RPC.
+- Firebase provides FCM/project config.
+- Google AI Studio was used earlier by user for app generation/help (historical, outside this chat).
+- Gemini/OpenCode MCP clients connect to MCP endpoint.
+
+=== 14) HOW TO CONTINUE THIS PROJECT (FOR NEXT AI) ===
+A. If task is app code change
+1. Use `/tmp/opencode/app_review2` (or clone repo) as Android source.
+2. Edit files under `app/src/main/java/com/example/...` and `app/build.gradle.kts`.
+3. Bump `versionCode` + `versionName` for release-worthy app changes.
+4. Commit/push to `GTA778g/global-balika-catalogue` main (android-app/ paths trigger workflow).
+5. Wait for GitHub Action `Build Debug APK and Publish Update Bridge` success.
+6. Confirm release asset `Global-Balika.apk` updated and `app-version.json` points to new version/SHA.
+
+B. If task is website/studio
+1. Edit root `index.html` / `studio.html` / `catalog-data.json` as needed.
+2. Preserve customer URL and studio URL behavior.
+3. Push to main; GitHub Pages deploys.
+
+C. If task is catalogue data
+- Prefer studio/backend/MCP draft flow. Do not expose Drive links. Call catalog_get/product_get before edit. Publish only when asked.
+
+D. If task is push notifications
+- Check app version has FCM code + google-services.json.
+- Check `gb-push` worker health/logs and secrets.
+- Check Supabase `gb_push_state` / `gb_push_claim`.
+- Publish a real test change after app install/open/notification permission.
+
+E. If task is MCP/Gemini connection
+- Endpoint: https://gb-catalog-mcp.global-balika.workers.dev/mcp
+- Supports OAuth 2.1 for Gemini and static bearer for OpenCode/CLI.
+- If Gemini fails, capture exact error and inspect worker OAuth routes/logs.
+
+=== 15) KNOWN PENDING / NEXT MOVES ===
+1. User should install v1.5.7 (latest) from https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/Global-Balika.apk, open once, allow notification permission, then publish a small test product/discount change to confirm FCM push arrives without opening app.
+2. If push does not arrive, inspect `gb-push` worker logs, confirm device Google Play services/network/notification permission, and confirm app version is latest.
+3. Rotate Firebase service account key (compromised by chat exposure) and update Cloudflare secret `FIREBASE_SERVICE_ACCOUNT_JSON`; delete old key.
+4. Add `mrp` field to studio product form and MCP product tools so discount notifications can be authored normally.
+5. Retry Gemini MCP OAuth connection to `https://gb-catalog-mcp.global-balika.workers.dev/mcp` and report exact error if still failing.
+6. If user wants actual brand logo icons (official vector assets) instead of inbox PNGs, replace drawables with approved assets.
+
+=== 16) QUICK DEBUG CHECKLIST ===
+- App update not showing: check `app-version.json` versionCode/url/sha matches real release asset.
+- APK download wrong: verify release has `Global-Balika.apk` and website points to it.
+- Catalogue not updating: check Supabase published generatedAt, GitHub catalog-data.json, website runtime refresh, app fetch logs.
+- Push not arriving: install latest APK, open once, allow notifications, confirm FCM topic subscription, check gb-push cron/logs, check gb_push_state claim changes on publish.
+- WhatsApp share regressions: preserve share text rules and photo-bundle behavior.
+
+=== 17) CONVERSATION RECORD (BEST AVAILABLE) ===
+Note: Raw full token-by-token transcript from before checkpoint is not stored separately in this workspace; below includes the detailed checkpoint summary (which captures objective/requirements/decisions/work state) plus recent conversation from this session.
+
+--- CHECKPOINT SUMMARY (EARLIER CONVERSATION) ---
+## Objective
+- Maintain the Global Balika catalogue studio, Android app, static customer website, and remote MCP/backend so catalogue changes publish reliably and customers get update/push notifications without rebuilding the APK.
+
+## Requirements
+- Customer URL stays `https://gta778g.github.io/global-balika-catalogue/`; `studio.html` editor-only; free hosting only; never expose Drive URLs/IDs.
+- Website must visibly offer app download; APK download name should be `Global-Balika.apk` (not `app-debug.apk`) and app branding/logo should be clear to customers.
+- App must fetch catalogue at runtime; catalogue/product/photo/price changes must not require APK rebuild.
+- Preserve WhatsApp share rules: no `Total pieces`, `Estimated value`, `Catalogue:`, `Kripya...`, `Photo -`; only `Colour - <name>` and `Set - <n>`. Preserve max 8 colours, multi-photo colour carousel, 1080×1740-style share layout, selected-colour sharing, salesman chooser, themes/fonts/languages, logo, full-screen photo zoom, no colour-selection preview/cart popup, multicolour quantities/photo order matching website, add-to-cart success animation only, 6-photo bundles for >10 cart items dispatched in one share action.
+- No silent install; user taps Update/Install; later APK updates install over existing app.
+- Studio AI must be BYOK (Gemini key in studio settings/localStorage only). Studio must sync catalogue data across devices via backend and stay responsive. No login system on website/app.
+- MCP server must allow remote AI control of catalogue/backend; OAuth 2.1 supported for Gemini plus static bearer for OpenCode/CLI.
+- Website layout was requested to match app style while keeping website features; user later asked to revert website to previous layout.
+- App customers need a separate Favorites section for liked products.
+- Customers must get notifications for new products and discount opportunities; user wants notification on publish without opening app (FCM/instant trigger requested).
+
+## Decisions
+- Keep static/free architecture: GitHub Pages + `catalog-data.json` + `app-version.json`; Supabase draft `gb_catalog_draft` and published `gb_catalog_snapshot`; studio writes draft via secret-protected RPCs; Publish copies draft to published.
+- Website runtime refresh compares Supabase `generatedAt` against baked `window.__GB_GENERATED_AT__` and ignores older cloud snapshots. App fetches Supabase published `gb_get_catalog` first, falls back to GitHub `catalog-data.json`.
+- MCP Worker `gb-catalog-mcp` (`global-balika.workers.dev`) handles catalogue tools/auth; writes draft by default; `catalog_publish` and `product_delete` require `confirm:true`.
+- Update prompt loop fix: app-version.json must match a real published APK + SHA; app shows update prompt once per remote version code and persists dismissal in prefs (`last_update_prompt_version_code`); manual refresh can re-check.
+- APK download: workflow publishes both `Global-Balika.apk` (primary, used by `app-version.json`/website) and `app-debug.apk` (backward compat).
+- Notifications: local catalog-change checks remain (WorkManager every 15 min + immediate check on schedule) and app now also uses Firebase Cloud Messaging topic `catalog_updates` for publish-triggered push. Cloudflare Worker `gb-push` (cron `* * * * *`) compares published catalogue to Supabase `gb_push_state` via `gb_push_claim` RPC and sends FCM v1 topic messages when `generatedAt` changes; first state seeded to avoid spamming existing products.
+- FCM/service-account secrets are stored in Cloudflare Worker secrets (`FIREBASE_SERVICE_ACCOUNT_JSON`), not in GitHub; `google-services.json` (Android client config) is committed in `android-app/app/`.
+
+## Work State
+### Completed
+- Fixed repeated update prompt root cause (manifest bumped ahead of failed APK build): fixed Kotlin compile error (`Color` import in `HomeScreen.kt`), added prompt-dismiss persistence, rebuilt/published APKs; v1.5.3 released then superseded.
+- Website reverted to previous `index.html` (blob `b8e08950e6`, commit-parent restore) and verified live identical.
+- APK naming fixed: workflow now publishes `Global-Balika.apk` (and keeps `app-debug.apk`); website download link updated to `Global-Balika.apk`.
+- v1.5.4 published (15-min worker + immediate check, APK name fix). v1.5.5 published with FCM: build green, release `Global Balika v1.5.5` (versionCode 11) has `Global-Balika.apk` and `app-debug.apk`; live `app-version.json` points to v1.5.5 with SHA `fe6ebae63300e58317bce51dbb8c106ccb488e7f874acbdc61259387263fd2ac`.
+- FCM app-side implemented: Firebase BOM/messaging deps, `CatalogPushService.kt` subscribes to `catalog_updates` and posts notifications, `MainActivity` requests `POST_NOTIFICATIONS` and subscribes on launch, manifest service added.
+- FCM server-side implemented: Supabase migration `gb_push_state` + `gb_push_claim` applied; `gb-push` Worker deployed (`https://gb-push.global-balika.workers.dev`, cron every minute, /health OK). Manual check returned `sent:0` for unchanged state and `sent:1` after forced test-state change (FCM send path exercised).
+- Earlier completed features remain in place: favorites, discount/MRP model/UI support, MCP server/OAuth endpoints, studio draft/publish flow.
+
+### Active
+- User must install v1.5.5, open app once, allow notifications, then publish a test product/discount change to confirm end-to-end push arrives without opening app.
+
+### Blocked
+- End-to-end on-device FCM delivery not yet user-verified after v1.5.5 install (previous “no notification” report was before FCM fix and also affected by first-run catalog seeding behavior).
+- Discount notifications require product `mrp` data; studio/MCP product authoring for `mrp` is still not exposed.
+- Firebase service account JSON was shared in chat (sensitive); key should be rotated/replaced and old key deleted after confirming new secret works.
+- Gemini MCP OAuth connection retry remains user-unverified (earlier Gemini error: requires standard OAuth).
+
+## Next Move (from checkpoint)
+1. User installs v1.5.5 from `https://github.com/GTA778g/global-balika-catalogue/releases/download/app-debug/Global-Balika.apk`, opens app once, grants notification permission, then publishes a small test product in studio to confirm push arrives within ~1 minute.
+2. If push does not arrive, inspect `gb-push` Worker logs and confirm device has Google Play services/network/notification permission and app is on v1.5.5.
+3. Rotate Firebase service account key in Firebase console, update Cloudflare secret `FIREBASE_SERVICE_ACCOUNT_JSON` on `gb-push` (and `gb-catalog-mcp` if used), then delete compromised key.
+4. Add `mrp` field to studio product form and MCP product tools so discount notifications can be authored normally.
+5. If needed, retry Gemini MCP connection to `https://gb-catalog-mcp.global-balika.workers.dev/mcp` and report exact error if it still fails.
+
+--- RECENT CONVERSATION (THIS SESSION) ---
+User: (shared social links and asked for app changes)
+"Instagram https://www.instagram.com/globalbalika/?utm_source=ig_web_button_share_sheet
+WhatsApp number Me sare salesman ke number 
+Facebook https://www.facebook.com/profile.php?id=61578072204866
+Facebook, Instagram, WhatsApp inke Logo me hi ye link attached kar dena jaise hi customers click karta redirect ho jayega 
+Or ye saari chize app ke ander update Kari hai jo logo hai us per click karte hi ye saari chize vha ek side baar ya fir pop up type window open ho whit crazy animations 
+Or jo vha order karte time salesman choose karne wala option aata tha use vha se hata do vo access yha se ho jayega"
+
+Assistant actions/result:
+- Inspected Android app code (HomeScreen, CartScreen, CatalogViewModel, GlobalBalikaApp, models, share flow).
+- Added animated connect popup opened by tapping brand logo in HomeScreen.
+- Popup included Instagram/Facebook links and WhatsApp salesman list from meta.team (fallback meta.whatsapp). Tapping salesman opens WhatsApp chat with prefilled message.
+- Removed salesman chooser UI from CartScreen and removed unused wiring in GlobalBalikaApp.
+- Bumped version to 1.5.6 (versionCode 12), pushed commit 96d22aab via GitHub API script, GitHub Actions build succeeded, release Global Balika v1.5.6 published.
+
+User: "Chack karo mene instagram facebook WhatsApp theno ke logo icons add kiye hai tumne update me unke icons nahi add kiye yha se icons le lo mene sabhi ke alag alag names likhe hai vo icons bhi add kar do"
+
+Assistant actions/result:
+- Searched workspace; found icons in /root/workspace/inbox/Facebook.png, /root/workspace/inbox/Instagram.png, /root/workspace/inbox/WhatsApp.png (2048x2048 RGBA).
+- Resized/copies to Android drawable resources as ic_facebook.png, ic_instagram.png, ic_whatsapp.png (256x256).
+- Updated HomeScreen connect popup to use real icons (Image painterResource) for IG/FB cards and WhatsApp rows.
+- Bumped version to 1.5.7 (versionCode 13), pushed commit bfdff861, GitHub Actions build succeeded, release Global Balika v1.5.7 published.
+
+User: "Apni jitni bhi conversation Hui Hai mujhe uski txt file chahie..." (requested this full handoff TXT with tools/MCPs/how work done/full context for another AI).
+
+Assistant action: created this file.
+
+=== 18) FILES THIS HANDOFF IS FOR ===
+- This file: GLOBAL-BALIKA-PROJECT-HANDOFF-FULL.txt (workspace root)
+- Recommended: send this single file to next AI and also share repo URL + mention latest APK release.
+
+END OF HANDOFF
